@@ -1,0 +1,1204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Shades N Shadows · The Art of Light & Shades</title>
+<meta name="description" content="Customized blinds, curtains, interior finishes, pergolas and outdoor shading in the UAE.">
+<link rel="icon" href="assets/brand/logo-mark.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://images.higgs.ai" crossorigin>
+<link rel="preconnect" href="https://d8j0ntlcm91z4.cloudfront.net" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@200..700&amp;display=swap">
+<link rel="preload" as="image" fetchpriority="high" imagesizes="(min-aspect-ratio: 16/9) 100vw, 177.78vh"
+  imagesrcset="https://images.higgs.ai/?default=1&amp;output=webp&amp;url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261127_015233_a0d28499-9e9e-495f-9035-7174d2d8a20a.png&amp;w=1280&amp;q=85 1280w,
+               https://images.higgs.ai/?default=1&amp;output=webp&amp;url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261127_015233_a0d28499-9e9e-495f-9035-7174d2d8a20a.png&amp;w=1920&amp;q=88 1920w,
+               https://images.higgs.ai/?default=1&amp;output=webp&amp;url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261127_015233_a0d28499-9e9e-495f-9035-7174d2d8a20a.png&amp;w=2560&amp;q=90 2560w,
+               https://images.higgs.ai/?default=1&amp;output=webp&amp;url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261127_015233_a0d28499-9e9e-495f-9035-7174d2d8a20a.png&amp;w=2688&amp;q=92 2688w">
+<script src="content.js"></script>
+<style>
+/* =====================================================================
+   HOME — cinematic tour. One fixed 16:9 photographic "camera" (the
+   plane) travels from the air, down the street and through a home.
+   All UI is frosted glass on top. Sizes use one design unit --u
+   (the page is designed on a 1440×810 frame).
+   ===================================================================== */
+:root{
+  --copper:#6b737a;   /* accent: cool grey (was copper orange) */--ink:#0b181e;
+  --glass:rgba(36,38,42,.6);--glass-b:rgba(255,255,255,.18);   /* the one panel shade: header, nav, cards, footer */
+  --ease:cubic-bezier(.22,1,.36,1);
+  /* type: Inter throughout — headings in a heavier weight, the accent line in a light weight */
+  --display:var(--sans);
+  --sans:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;
+  --u:min(calc(100vw / 1440),calc(100svh / 810));
+}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;background:var(--ink);overflow:hidden;overflow:clip;overscroll-behavior:none;touch-action:none;user-select:none;-webkit-user-select:none}
+body{color:#fff;font-family:var(--sans);-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit}
+:focus-visible{outline:2px solid #fff;outline-offset:3px}
+
+/* ---------- camera ---------- */
+#scene{position:fixed;inset:0;overflow:hidden;transition:filter .45s var(--ease),transform .45s var(--ease)}
+#plane{position:absolute;left:0;top:0;will-change:transform}
+#plane.ease{transition:transform .9s var(--ease)}
+.layer{position:absolute;left:0;top:0;width:100%;height:100%;display:block;object-fit:fill;opacity:0;pointer-events:none;color:transparent}
+.layer.arm{opacity:.001}
+.layer.on{opacity:1}
+/* ---------- shop the room: clickable objects drawn over the photo ---------- */
+.hot{position:absolute;left:0;top:0;width:100%;height:100%;overflow:visible;visibility:hidden;pointer-events:none;z-index:1}
+.hot.on{visibility:visible}
+.hot.on .obj{pointer-events:all}
+.hot.dead .obj{cursor:default}
+.hot.dead .obj polygon{fill:transparent!important;stroke:transparent!important}
+.hot polygon{fill:transparent;stroke:transparent;vector-effect:non-scaling-stroke;stroke-linejoin:round;transition:fill .16s ease,stroke .16s ease}
+.hot .obj{cursor:pointer;outline:none}
+.hot .obj.lit polygon{fill:rgba(255,255,255,.13);stroke:rgba(255,255,255,.95);stroke-width:1.5px}
+.hot .obj:focus-visible polygon{fill:rgba(255,255,255,.16);stroke:#fff;stroke-width:3px;stroke-dasharray:6 4}
+.hot .obj:active polygon{fill:rgba(255,255,255,.16)}
+.hot.debug .obj polygon{fill:rgba(255,255,255,.16);stroke:#d5dadd;stroke-width:1px}
+/* markers show what is shoppable without needing hover (touch screens) */
+.pins{position:absolute;inset:0;pointer-events:none;z-index:2;opacity:0;transition:opacity .3s var(--ease)}
+.pins.on{opacity:1}
+.pin{position:absolute;width:22px;height:22px;margin:-11px 0 0 -11px;border-radius:50%;background:rgba(255,255,255,.22);border:1.5px solid rgba(255,255,255,.9);box-shadow:0 2px 10px rgba(11,24,30,.35);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);transition:transform .2s var(--ease),background-color .2s}
+.pin::after{content:"";position:absolute;inset:6px;border-radius:50%;background:#fff}
+.pin::before{content:"";position:absolute;inset:-6px;border-radius:50%;border:1.5px solid rgba(255,255,255,.6);animation:ping 2.4s var(--ease) infinite}
+.pin.lit{transform:scale(1.25);background:var(--copper)}
+@keyframes ping{0%{transform:scale(.6);opacity:.9}70%,100%{transform:scale(1.35);opacity:0}}
+#hotTip{position:fixed;left:0;top:0;z-index:40;pointer-events:none;display:flex;align-items:center;gap:8px;padding:7px 12px 7px 10px;border-radius:999px;background:rgba(36,38,42,.82);border:1px solid var(--glass-b);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);font-size:13px;font-weight:600;white-space:nowrap;box-shadow:0 8px 24px rgba(11,24,30,.3);opacity:0;transform:translate(-50%,calc(-100% - 10px)) translateY(4px);transition:opacity .14s ease,transform .18s var(--ease)}
+#hotTip.show{opacity:1;transform:translate(-50%,calc(-100% - 10px))}
+#hotTip small{font-weight:500;color:rgba(255,255,255,.72)}
+#hotTip i{width:7px;height:7px;border-radius:50%;background:var(--copper);flex:none}
+#hotTip svg{width:12px;height:12px;opacity:.8}
+/* the room card can fold away so the whole room is shoppable */
+.fold{position:absolute;top:calc(14 * var(--u));right:calc(14 * var(--u));width:32px;height:32px;border-radius:50%;border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.06);cursor:pointer;display:grid;place-items:center}
+.fold svg{width:14px;height:14px;transition:transform .25s var(--ease)}
+#stopCard.mini .s-text,#stopCard.mini .chips,#stopCard.mini .c-hr{display:none}
+#stopCard.mini .fold svg{transform:rotate(180deg)}
+.shop-hint{display:flex;align-items:center;gap:8px;margin-top:calc(10 * var(--u));font-size:max(11px,calc(12 * var(--u)));color:rgba(255,255,255,.8)}
+.shop-hint i{width:10px;height:10px;border-radius:50%;border:1.5px solid #fff;background:rgba(255,255,255,.3);flex:none}
+/* soft vignette so white text always reads */
+#shade{position:fixed;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(11,24,30,.45) 0%,rgba(11,24,30,0) 22%,rgba(11,24,30,0) 55%,rgba(11,24,30,.5) 100%)}
+
+/* ---------- glass ---------- */
+.glass{background:var(--glass);border:1px solid var(--glass-b);backdrop-filter:blur(26px) saturate(1.15);-webkit-backdrop-filter:blur(26px) saturate(1.15);box-shadow:0 calc(30 * var(--u)) calc(70 * var(--u)) rgba(11,24,30,.28)}
+
+/* ---------- header ---------- */
+.hdr{position:fixed;z-index:30;top:calc(18 * var(--u));left:calc(24 * var(--u));right:calc(24 * var(--u));height:max(52px,calc(64 * var(--u)));display:flex;align-items:center;gap:calc(20 * var(--u));padding:0 calc(10 * var(--u)) 0 calc(10 * var(--u));border-radius:999px;background:var(--glass);border:1px solid var(--glass-b);backdrop-filter:blur(26px) saturate(1.15);-webkit-backdrop-filter:blur(26px) saturate(1.15);opacity:0;transform:translateY(-12px);transition:opacity .9s var(--ease) .1s,transform .9s var(--ease) .1s}
+.ready .hdr{opacity:1;transform:none}
+.brand{display:flex;align-items:center;gap:calc(12 * var(--u));margin-right:auto;min-width:0}
+.brand img{width:max(36px,calc(44 * var(--u)));height:max(36px,calc(44 * var(--u)));border-radius:50%;object-fit:cover;flex:none}
+.brand b{display:block;font-size:max(12px,calc(14 * var(--u)));font-weight:700;letter-spacing:.14em;text-transform:uppercase;line-height:1.15;white-space:nowrap}
+.brand small{display:block;font-size:max(10px,calc(10 * var(--u)));font-weight:500;letter-spacing:.22em;text-transform:uppercase;color:rgba(255,255,255,.7);white-space:nowrap}
+.nav{display:flex;gap:calc(4 * var(--u))}
+.nav a{padding:calc(9 * var(--u)) calc(16 * var(--u));border-radius:999px;font-size:max(12px,calc(14 * var(--u)));font-weight:500;color:rgba(255,255,255,.85);transition:background-color .2s,color .2s}
+.nav a:hover{background:rgba(255,255,255,.12);color:#fff}
+.nav a.on{background:rgba(255,255,255,.16);color:#fff}
+.hdr .btn{height:max(38px,calc(46 * var(--u)));width:auto;margin:0;padding:0 calc(22 * var(--u));font-size:max(12px,calc(14 * var(--u)))}
+.menu-btn{display:none;width:44px;height:44px;border-radius:50%;border:1px solid rgba(255,255,255,.4);background:rgba(255,255,255,.08);cursor:pointer;flex:none}
+.menu-btn span{display:block;width:16px;height:1.5px;background:#fff;margin:3px auto;transition:transform .3s var(--ease),opacity .3s}
+.menu-open .menu-btn span:nth-child(1){transform:translateY(4.5px) rotate(45deg)}
+.menu-open .menu-btn span:nth-child(2){opacity:0}
+.menu-open .menu-btn span:nth-child(3){transform:translateY(-4.5px) rotate(-45deg)}
+.drawer{position:fixed;inset:0;z-index:25;padding:120px 28px 40px;display:flex;flex-direction:column;gap:4px;background:rgba(36,38,42,.82);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);opacity:0;visibility:hidden;transition:opacity .3s var(--ease),visibility 0s .3s}
+.menu-open .drawer{opacity:1;visibility:visible;transition:opacity .3s var(--ease)}
+.drawer > a{font-size:34px;font-weight:600;letter-spacing:-.02em;padding:6px 0}
+.d-foot{margin-top:auto;font-size:14px;line-height:1.9;color:rgba(255,255,255,.75)}
+
+/* ---------- journey stepper ---------- */
+.steps{position:fixed;z-index:20;left:50%;top:calc(18 * var(--u) + max(52px,64 * var(--u)) + 14px);transform:translateX(-50%);display:flex;align-items:center;gap:calc(6 * var(--u));padding:calc(6 * var(--u));border-radius:999px;background:var(--glass);border:1px solid var(--glass-b);backdrop-filter:blur(26px) saturate(1.15);-webkit-backdrop-filter:blur(26px) saturate(1.15);opacity:0;transition:opacity .9s var(--ease) .5s}
+.ready .steps{opacity:1}
+.steps button{display:flex;align-items:center;gap:calc(8 * var(--u));min-height:28px;padding:calc(6 * var(--u)) calc(12 * var(--u));border:0;border-radius:999px;background:transparent;cursor:pointer;font-size:max(11px,calc(11 * var(--u)));font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:rgba(255,255,255,.6);white-space:nowrap;transition:background-color .3s,color .3s}
+.steps button i{width:max(6px,calc(7 * var(--u)));height:max(6px,calc(7 * var(--u)));border-radius:50%;background:rgba(255,255,255,.45);flex:none;transition:background-color .3s,box-shadow .3s}
+.steps button:hover{color:#fff}
+.steps button.done i{background:rgba(255,255,255,.85)}
+.steps button.on{background:rgba(255,255,255,.14);color:#fff}
+.steps button.on i{background:var(--copper);box-shadow:0 0 0 3px rgba(255,255,255,.28)}
+.steps.busy button{pointer-events:none}
+
+/* ---------- UI groups ---------- */
+#ui{position:fixed;inset:0;pointer-events:none;z-index:10}
+.grp{position:absolute;inset:0;pointer-events:none;opacity:0;visibility:hidden;transition:opacity .22s var(--ease),visibility 0s .22s}
+.grp.show{opacity:1;visibility:visible;transition:opacity .22s var(--ease)}
+.grp.show .pe{pointer-events:auto}
+
+/* hero copy */
+.h-copy{position:absolute;left:calc(56 * var(--u));bottom:calc(84 * var(--u));max-width:calc(760 * var(--u))}
+.h-logo{width:calc(96 * var(--u));height:calc(96 * var(--u));min-width:64px;min-height:64px;border-radius:calc(22 * var(--u));overflow:hidden;box-shadow:0 calc(14 * var(--u)) calc(40 * var(--u)) rgba(11,24,30,.45);border:1px solid rgba(255,255,255,.5)}
+.h-logo img{width:100%;height:100%;object-fit:cover;display:block}
+.h-eb{margin:calc(28 * var(--u)) 0 0;font-size:max(11px,calc(13 * var(--u)));font-weight:500;text-transform:uppercase;letter-spacing:.42em;color:#d5dadd;text-shadow:0 1px calc(14 * var(--u)) rgba(11,24,30,.55)}
+.title{margin:calc(14 * var(--u)) 0 0;font-family:var(--display);font-size:calc(96 * var(--u));font-weight:600;line-height:.96;letter-spacing:-.03em;text-shadow:0 calc(4 * var(--u)) calc(30 * var(--u)) rgba(11,24,30,.35)}
+.title span{display:block}
+.title em{font-style:normal;font-weight:300;color:#eef1f3}
+.h-lead{margin:calc(20 * var(--u)) 0 0;font-size:max(13px,calc(18 * var(--u)));line-height:1.55;max-width:calc(560 * var(--u));color:rgba(255,255,255,.9);text-shadow:0 1px calc(12 * var(--u)) rgba(11,24,30,.5)}
+.h-logo,.h-eb,.title span,.h-lead{opacity:0;transform:translateY(40%);transition:transform .95s var(--ease),opacity .95s var(--ease)}
+.h-logo{transform:translateY(20px) scale(.92);transition-delay:.05s}
+.h-eb{transition-delay:.12s}
+.title span:nth-child(1){transition-delay:.2s}.title span:nth-child(2){transition-delay:.28s}
+.h-lead{transition-delay:.36s}
+.ready .h-logo,.ready .h-eb,.ready .title span,.ready .h-lead{opacity:1;transform:none}
+
+/* cards */
+.card{position:absolute;right:calc(42 * var(--u));bottom:calc(42 * var(--u));width:calc(420 * var(--u));padding:calc(30 * var(--u)) calc(30 * var(--u)) calc(26 * var(--u));border-radius:calc(24 * var(--u))}
+#heroCard{opacity:0;transform:translateY(calc(26 * var(--u)));transition:opacity 1s var(--ease) .3s,transform 1s var(--ease) .3s}
+.ready #heroCard{opacity:1;transform:none}
+.c-eb{font-size:max(11px,calc(10.5 * var(--u)));font-weight:600;text-transform:uppercase;letter-spacing:.3em;color:rgba(255,255,255,.82)}
+.c-num{font-family:var(--display);font-size:calc(104 * var(--u));font-weight:300;line-height:1;letter-spacing:-.02em;margin-top:calc(14 * var(--u))}
+.c-count{display:flex;align-items:center;gap:calc(8 * var(--u));font-size:max(11px,calc(13 * var(--u)));color:rgba(255,255,255,.85);margin-top:calc(10 * var(--u))}
+.dot{display:inline-block;width:calc(8 * var(--u));height:calc(8 * var(--u));min-width:6px;min-height:6px;border-radius:50%;background:var(--copper);flex:none}
+.c-hr{height:1px;background:rgba(255,255,255,.3);margin:calc(18 * var(--u)) 0 calc(6 * var(--u))}
+.divs a{display:flex;align-items:center;gap:calc(12 * var(--u));padding:calc(11 * var(--u)) 0;border-bottom:1px solid rgba(255,255,255,.16);font-size:max(12px,calc(16 * var(--u)));font-weight:500;transition:padding .3s var(--ease)}
+.divs a:last-child{border-bottom:0}
+.divs a:hover{padding-left:calc(6 * var(--u))}
+.divs .n{font-size:max(11px,calc(11 * var(--u)));font-weight:600;color:#b9c0c5;letter-spacing:.1em;width:calc(24 * var(--u))}
+.divs .t{flex:1}
+.divs .k{font-size:max(11px,calc(12 * var(--u)));color:rgba(255,255,255,.7)}
+.divs svg{width:calc(14 * var(--u));height:calc(14 * var(--u));min-width:11px;min-height:11px;opacity:.7}
+
+.btn{display:flex;align-items:center;justify-content:center;gap:calc(10 * var(--u));width:100%;height:calc(52 * var(--u));min-height:36px;margin-top:calc(18 * var(--u));border-radius:999px;font-size:max(12px,calc(16 * var(--u)));font-weight:600;white-space:nowrap;cursor:pointer;color:#fff;border:1px solid var(--copper);background:var(--copper);box-shadow:0 calc(10 * var(--u)) calc(30 * var(--u)) rgba(11,24,30,.35);transition:transform .25s var(--ease),box-shadow .25s var(--ease),background-color .25s}
+.btn:hover{transform:translateY(-1px);box-shadow:0 calc(14 * var(--u)) calc(34 * var(--u)) rgba(11,24,30,.45)}
+.btn.line{border-color:rgba(255,255,255,.55);background:rgba(255,255,255,.08);box-shadow:none}
+.btn.line:hover{background:rgba(255,255,255,.18);box-shadow:none}
+.btn svg{width:calc(16 * var(--u));height:calc(16 * var(--u));min-width:12px;min-height:12px;flex:none}
+
+.hint{position:absolute;left:50%;bottom:calc(36 * var(--u));transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:calc(6 * var(--u));font-size:max(11px,calc(11 * var(--u)));font-weight:600;letter-spacing:.3em;text-transform:uppercase;text-shadow:0 1px 3px rgba(0,0,0,.55),0 0 14px rgba(0,0,0,.35);white-space:nowrap;opacity:0;transition:opacity 1s var(--ease) 1s}
+.ready .hint{opacity:1}
+.hint svg{width:calc(18 * var(--u));height:calc(18 * var(--u));min-width:14px;min-height:14px;animation:nudge 1.6s var(--ease) infinite}
+@keyframes nudge{0%,100%{transform:translateY(0);opacity:.6}50%{transform:translateY(calc(6 * var(--u)));opacity:1}}
+
+/* street */
+.bwrap{position:absolute;left:0;right:0;bottom:calc(44 * var(--u));display:flex;justify-content:center;pointer-events:none;transition:opacity .22s var(--ease)}
+.bwrap.off{opacity:0}
+.bwrap.off .btn{pointer-events:none!important}
+.bwrap .btn{width:auto;padding:0 calc(30 * var(--u));margin:0}
+
+/* stop card (one per space) */
+#stopCard{width:calc(440 * var(--u));opacity:0;visibility:hidden;transform:translateY(calc(16 * var(--u))) scale(.98);transform-origin:50% 100%;transition:opacity .35s var(--ease),transform .45s var(--ease),visibility 0s .45s}
+#stopCard.show{opacity:1;visibility:visible;transform:none;pointer-events:auto;transition:opacity .35s var(--ease),transform .45s var(--ease)}
+.s-title{font-family:var(--display);font-size:max(26px,calc(40 * var(--u)));font-weight:600;letter-spacing:-.03em;line-height:1.02;margin-top:calc(10 * var(--u))}
+.s-text{font-size:max(12px,calc(14 * var(--u)));line-height:1.55;color:rgba(255,255,255,.88);margin:calc(10 * var(--u)) 0 0}
+.chips{display:grid;grid-template-columns:1fr 1fr;gap:calc(8 * var(--u))}
+.chip{display:flex;align-items:center;gap:calc(10 * var(--u));min-height:32px;padding:calc(6 * var(--u));padding-right:calc(10 * var(--u));border-radius:calc(12 * var(--u));background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.16);font-size:max(11px,calc(13 * var(--u)));font-weight:500;line-height:1.2;transition:background-color .2s,transform .25s var(--ease)}
+.chip:hover{background:rgba(255,255,255,.14);transform:translateY(-1px)}
+.chip .th{width:calc(40 * var(--u));height:calc(40 * var(--u));min-width:28px;min-height:28px;border-radius:calc(8 * var(--u));overflow:hidden;flex:none;background:rgba(255,255,255,.12);display:grid;place-items:center;font-size:max(10px,calc(12 * var(--u)));font-weight:600;color:rgba(255,255,255,.6)}
+.chip .th img{width:100%;height:100%;object-fit:cover}
+.room{position:absolute;left:calc(52 * var(--u));bottom:calc(30 * var(--u));font-size:max(11px,calc(11 * var(--u)));font-weight:600;letter-spacing:.34em;text-transform:uppercase;text-shadow:0 1px 3px rgba(0,0,0,.55),0 0 14px rgba(0,0,0,.35);transition:opacity .3s}
+
+/* approach: who we are + the three divisions, beside the street */
+.intro{position:absolute;left:calc(42 * var(--u));top:calc(18 * var(--u) + max(52px,64 * var(--u)) + 70px);width:calc(400 * var(--u));min-width:300px;padding:calc(26 * var(--u)) calc(26 * var(--u)) calc(18 * var(--u));border-radius:calc(24 * var(--u));opacity:0;visibility:hidden;transform:translateX(calc(-18 * var(--u)));transition:opacity .45s var(--ease),transform .55s var(--ease),visibility 0s .55s}
+.intro.show{opacity:1;visibility:visible;transform:none;pointer-events:auto;transition:opacity .45s var(--ease),transform .55s var(--ease)}
+.i-title{font-family:var(--display);font-weight:600;font-size:max(28px,calc(40 * var(--u)));line-height:1.02;letter-spacing:-.03em;margin:calc(10 * var(--u)) 0 0}
+.i-title em,.p-title em,.ft-title em{font-style:normal;font-weight:300;color:#dfe4e7}
+.intro .divs .n{color:rgba(255,255,255,.6)}
+.i-title span,.i-title em{display:block}
+.i-text{font-size:max(12px,calc(14 * var(--u)));line-height:1.55;color:rgba(255,255,255,.88);margin:calc(10 * var(--u)) 0 calc(12 * var(--u))}
+.intro .divs a{font-size:max(13px,calc(15 * var(--u)))}
+.intro .divs .k{max-width:calc(150 * var(--u));text-align:right;line-height:1.3;color:rgba(255,255,255,.78)}
+
+/* design notes while travelling (no shoppable objects on screen then) */
+.idea{position:absolute;left:calc(56 * var(--u));bottom:calc(70 * var(--u));max-width:calc(520 * var(--u));pointer-events:none;opacity:0;transform:translateY(calc(14 * var(--u)));transition:opacity .45s var(--ease),transform .6s var(--ease);text-shadow:0 2px 18px rgba(11,24,30,.55),0 1px 3px rgba(11,24,30,.5)}
+.idea.show{opacity:1;transform:none}
+.idea .c-eb{color:#d5dadd}
+.idea b{display:block;font-family:var(--display);font-weight:600;font-size:calc(54 * var(--u));line-height:1.02;letter-spacing:-.03em;margin-top:calc(10 * var(--u))}
+.idea p{margin:calc(12 * var(--u)) 0 0;font-size:max(13px,calc(17 * var(--u)));line-height:1.5;max-width:calc(440 * var(--u));color:rgba(255,255,255,.92)}
+
+/* the end: footer on the calm lake side of the terrace */
+#scene.end{filter:brightness(.9)}
+.fin-fade{position:absolute;inset:0;background:linear-gradient(0deg,rgba(11,24,30,.6) 0%,rgba(11,24,30,.25) 38%,rgba(11,24,30,0) 60%)}
+/* footer: a compact, full-width bar along the bottom of the last scene */
+.foot{position:absolute;left:calc(42 * var(--u));right:calc(42 * var(--u));bottom:calc(30 * var(--u) + 44px);max-height:calc(100% - 18 * var(--u) - max(52px,64 * var(--u)) - 82px - 50px);overflow:auto;overflow-x:hidden;overscroll-behavior:contain;touch-action:pan-y;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.3) transparent;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.45fr);align-items:start;padding:calc(28 * var(--u)) calc(36 * var(--u)) 0;border-radius:calc(24 * var(--u));background:var(--glass);border:1px solid var(--glass-b);backdrop-filter:blur(26px) saturate(1.15);-webkit-backdrop-filter:blur(26px) saturate(1.15);box-shadow:0 calc(30 * var(--u)) calc(80 * var(--u)) rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.08);opacity:0;visibility:hidden;transform:translateY(calc(24 * var(--u)));transition:opacity .5s var(--ease),transform .6s var(--ease),visibility 0s .6s}
+#finG.show .foot{opacity:1;visibility:visible;transform:none;pointer-events:auto;transition:opacity .5s var(--ease),transform .6s var(--ease)}
+.ft-lead{padding-right:calc(40 * var(--u));padding-bottom:calc(24 * var(--u))}
+.ft-title{font-family:var(--display);font-weight:600;font-size:max(26px,calc(38 * var(--u)));line-height:1.06;letter-spacing:-.03em;margin:calc(10 * var(--u)) 0 0}
+.ft-text{font-size:max(13px,calc(14 * var(--u)));line-height:1.55;color:rgba(255,255,255,.78);margin:calc(10 * var(--u)) 0 0;max-width:44ch}
+.ft-act{display:flex;flex-wrap:wrap;gap:10px;margin-top:calc(18 * var(--u))}
+.ft-act .btn{margin:0;width:auto;flex:0 0 auto;min-height:44px;padding:0 20px;white-space:nowrap}
+/* right side: the same row style as the division lists in the hero and intro panels */
+.ft-cols{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.3fr);gap:calc(40 * var(--u));min-width:0;padding-left:calc(40 * var(--u));padding-bottom:calc(24 * var(--u));border-left:1px solid rgba(255,255,255,.12)}
+.ft-cols:has(> div:nth-child(3)){grid-template-columns:minmax(0,.9fr) minmax(0,1.3fr) minmax(0,.6fr)}
+.ft-cols h3{margin:calc(2 * var(--u)) 0 calc(8 * var(--u));font-size:max(11px,calc(10.5 * var(--u)));font-weight:600;letter-spacing:.3em;text-transform:uppercase;color:rgba(255,255,255,.6)}
+.ft-cols ul{list-style:none;margin:0;padding:0;display:grid;font-size:max(14px,calc(15 * var(--u)))}
+.ft-links a{display:flex;align-items:center;gap:12px;min-height:44px;border-bottom:1px solid rgba(255,255,255,.12);color:rgba(255,255,255,.92);font-weight:500;transition:padding .3s var(--ease),color .2s}
+.ft-links li:last-child a{border-bottom:0}
+.ft-links a:hover{padding-left:6px;color:#fff}
+.ft-links .n{font-size:11px;font-weight:600;letter-spacing:.1em;color:rgba(255,255,255,.5);width:20px}
+.ft-links .t{flex:1}
+.ft-links svg{width:14px;height:14px;opacity:.6;transition:opacity .2s,transform .3s var(--ease)}
+.ft-links a:hover svg{opacity:1;transform:translateX(3px)}
+.ft-cols .ct{grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:6px 24px;align-items:start}
+.ct a,.ct .row{display:flex;align-items:center;gap:12px;min-height:44px;color:rgba(255,255,255,.92)}
+.ct i{flex:none;display:grid;place-items:center;width:34px;height:34px;border-radius:50%;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.06);color:rgba(255,255,255,.85);transition:background .2s,border-color .2s}
+.ct i svg{width:15px;height:15px}
+.ct a:hover i{background:rgba(255,255,255,.16);border-color:rgba(255,255,255,.4)}
+.ct a:hover>span{color:#fff}
+.ct span{line-height:1.3}
+.ct small{display:block;margin-top:2px;color:rgba(255,255,255,.55);font-size:12px}
+.ft-bot{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 16px;margin:0 calc(-36 * var(--u));padding:calc(10 * var(--u)) calc(36 * var(--u));border-top:1px solid rgba(255,255,255,.12);font-size:12px;color:rgba(255,255,255,.6)}
+.ft-mark{display:inline-flex;align-items:center;gap:10px}
+.ft-mark img{width:26px;height:26px;border-radius:50%;object-fit:cover;opacity:.9}
+.ft-bot nav{display:flex;gap:16px}
+.ft-bot a:hover{color:#fff}
+.again-wrap{position:absolute;left:0;right:0;bottom:calc(18 * var(--u));display:flex;justify-content:center;pointer-events:none;opacity:0;transform:translateY(calc(12 * var(--u)));transition:opacity .5s var(--ease) .15s,transform .6s var(--ease) .15s}
+#finG.show .again-wrap{opacity:1;transform:none}
+#finG.show .again{pointer-events:auto}
+.again{display:inline-flex;align-items:center;gap:8px;background:var(--glass);backdrop-filter:blur(26px) saturate(1.15);-webkit-backdrop-filter:blur(26px) saturate(1.15);border:1px solid var(--glass-b);border-radius:999px;cursor:pointer;min-height:44px;padding:0 22px;font-size:11px;font-weight:600;letter-spacing:.2em;text-transform:uppercase;color:rgba(255,255,255,.85);transition:background .2s,border-color .2s}
+.again svg{width:14px;height:14px}
+.again:hover{color:#fff;background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.4)}
+
+/* popup (once per visit) */
+.pop{position:fixed;inset:0;z-index:60;display:grid;place-items:center;padding:20px}
+.pop[hidden]{display:none}
+.pop-bg{position:absolute;inset:0;background:rgba(6,12,16,.5);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);opacity:0;transition:opacity .35s ease}
+.pop-card{position:relative;width:min(560px,100%);padding:44px 40px 34px;border-radius:28px;text-align:center;background:rgba(36,38,42,.96);border:1px solid var(--glass-b);box-shadow:0 40px 100px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.08);opacity:0;transform:translateY(18px) scale(.96);transition:opacity .38s var(--ease),transform .5s var(--ease)}
+.pop.in .pop-bg{opacity:1}
+.pop.in .pop-card{opacity:1;transform:none}
+.p-eb{display:inline-block;padding:7px 14px;border-radius:999px;border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.05);font-size:11px;font-weight:600;letter-spacing:.24em;text-transform:uppercase;color:rgba(255,255,255,.8)}
+.p-title{font-family:var(--display);font-weight:600;font-size:clamp(32px,6vw,46px);line-height:1.04;letter-spacing:-.03em;margin:18px 0 0}
+.p-title span{display:block}
+.p-text{font-size:16px;line-height:1.55;color:rgba(255,255,255,.72);margin:14px auto 0;max-width:38ch}
+.p-act{display:flex;gap:12px;justify-content:center;margin-top:28px}
+.p-act .btn{margin:0;width:auto;min-height:48px;padding:0 24px;font-size:15px}
+.p-x{position:absolute;top:16px;right:16px;width:40px;height:40px;border-radius:50%;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.06);cursor:pointer;display:grid;place-items:center;transition:background-color .2s}
+.p-x:hover{background:rgba(255,255,255,.14)}
+.p-x svg{width:14px;height:14px}
+
+/* ---------- portrait (phones, tablets) ---------- */
+@media (orientation:portrait) and (max-width:1100px){
+  :root{--u:min(calc(100vw / 420),calc(100svh / 880))}
+  .hdr{top:calc(14 * var(--u));left:calc(14 * var(--u));right:calc(14 * var(--u))}
+  .steps{top:auto;bottom:calc(16 * var(--u));max-width:calc(100vw - 28px)}
+  .steps button{padding:6px 8px}
+  .steps button span{display:none}
+  .steps button.on span{display:inline}
+  .h-copy{left:calc(22 * var(--u));right:calc(22 * var(--u));top:calc(104 * var(--u));bottom:auto}
+  .h-logo{width:calc(72 * var(--u));height:calc(72 * var(--u))}
+  .title{font-size:calc(52 * var(--u))}
+  .h-eb{margin-top:calc(18 * var(--u))}
+  .card{left:calc(16 * var(--u));right:calc(16 * var(--u));bottom:calc(70 * var(--u));width:auto!important;padding:calc(20 * var(--u)) calc(22 * var(--u))}
+  #heroCard .divs,#heroCard .c-hr{display:none}
+  #heroCard .c-num{font-size:calc(56 * var(--u));margin-top:calc(8 * var(--u))}
+  .hint{display:none}
+  .s-title{font-size:calc(28 * var(--u))}
+  .s-text{display:none}
+  .room{display:none}
+  .bwrap{bottom:calc(76 * var(--u))}
+  .intro{left:calc(14 * var(--u));right:calc(14 * var(--u));width:auto;min-width:0;top:calc(14 * var(--u) + 66px);padding:calc(18 * var(--u)) calc(20 * var(--u)) calc(10 * var(--u))}
+  .i-title{font-size:calc(32 * var(--u))}
+  .i-text{display:none}
+  .intro .divs a{padding:calc(9 * var(--u)) 0}
+  .intro .divs .k{display:none}
+  .idea{left:calc(22 * var(--u));right:calc(22 * var(--u));bottom:calc(84 * var(--u));max-width:none}
+  .idea b{font-size:calc(40 * var(--u))}
+  .fin-fade{background:linear-gradient(0deg,rgba(11,24,30,.7) 0%,rgba(11,24,30,.35) 55%,rgba(11,24,30,0) 80%)}
+  .again-wrap{bottom:calc(64 * var(--u))}
+  .foot{left:calc(12 * var(--u));right:calc(12 * var(--u));bottom:calc(72 * var(--u) + 44px);max-height:calc(100svh - 210px);grid-template-columns:1fr;padding:20px 18px 0}
+  .ft-lead{padding:0 0 16px}
+  .ft-cols,.ft-cols:has(> div:nth-child(3)){grid-template-columns:1fr;gap:12px;padding:14px 0 12px;border-left:0;border-top:1px solid rgba(255,255,255,.12)}
+  .ft-bot{margin:0 -18px;padding:8px 18px}
+  .ft-title{font-size:26px}
+  .ft-text{display:none}
+  .ft-act{margin-top:12px}
+  .ft-act .btn{flex:1 1 auto}
+  .ft-cols .ct{grid-template-columns:1fr}
+}
+@media (max-width:1000px){ .hint{display:none} }
+@media (max-width:900px){
+  .nav,.hdr > .btn{display:none}
+  .menu-btn{display:block}
+}
+@media (orientation:portrait) and (max-width:1100px) and (max-height:700px){
+  .h-lead{display:none}
+  .chips{grid-template-columns:1fr 1fr}
+  .chip:nth-child(n+5){display:none}
+}
+/* ---------- landscape phones ---------- */
+@media (orientation:landscape) and (max-height:520px){
+  :root{--u:calc(100svh / 560)}
+  .steps{display:none}
+  .h-copy{bottom:calc(36 * var(--u));max-width:52vw}
+  .h-logo{width:calc(64 * var(--u));height:calc(64 * var(--u))}
+  .title{font-size:calc(56 * var(--u))}
+  .h-lead{display:none}
+  .card{bottom:calc(20 * var(--u));right:calc(20 * var(--u));width:40vw!important;padding:calc(16 * var(--u)) calc(20 * var(--u))}
+  #heroCard .c-num{font-size:calc(50 * var(--u))}
+  #heroCard .divs a{padding:calc(6 * var(--u)) 0}
+  .s-text{display:none}
+  .chips .chip:nth-child(n+5){display:none}
+  .intro{top:calc(14 * var(--u) + 60px);width:44vw;min-width:0;padding:14px 18px 6px}
+  .i-text,.intro .divs .k{display:none}
+  .idea b{font-size:calc(40 * var(--u))}
+  .idea p{display:none}
+  .again-wrap{bottom:8px}
+  .foot{left:12px;right:12px;bottom:60px;max-height:calc(100svh - 72px);padding:14px 18px 0}
+  .ft-bot{margin:0 -18px;padding:6px 18px}
+  .ft-title{font-size:24px}
+  .ft-text{display:none}
+}
+@media (max-height:560px){ .pop-card{padding:28px 26px 22px} .p-text{display:none} }
+@media (max-width:480px){ .p-act{flex-direction:column-reverse} .pop-card{padding:40px 22px 24px} }
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important}
+}
+</style>
+</head>
+<body>
+<div id="scene">
+  <div id="plane">
+    <img id="still" class="layer on" alt="" decoding="async" fetchpriority="high"
+      sizes="(min-aspect-ratio: 16/9) 100vw, 177.78vh"
+      srcset="https://images.higgs.ai/?default=1&amp;output=webp&amp;url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261127_015233_a0d28499-9e9e-495f-9035-7174d2d8a20a.png&amp;w=1280&amp;q=85 1280w,
+              https://images.higgs.ai/?default=1&amp;output=webp&amp;url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261127_015233_a0d28499-9e9e-495f-9035-7174d2d8a20a.png&amp;w=1920&amp;q=88 1920w,
+              https://images.higgs.ai/?default=1&amp;output=webp&amp;url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261127_015233_a0d28499-9e9e-495f-9035-7174d2d8a20a.png&amp;w=2560&amp;q=90 2560w,
+              https://images.higgs.ai/?default=1&amp;output=webp&amp;url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261127_015233_a0d28499-9e9e-495f-9035-7174d2d8a20a.png&amp;w=2688&amp;q=92 2688w"
+      src="https://images.higgs.ai/?default=1&amp;output=webp&amp;url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261127_015233_a0d28499-9e9e-495f-9035-7174d2d8a20a.png&amp;w=1920&amp;q=88">
+    <canvas id="street" class="layer"></canvas>
+    <video class="layer v" muted playsinline preload="none" disablepictureinpicture></video>
+    <video class="layer v" muted playsinline preload="none" disablepictureinpicture></video>
+    <video class="layer v" muted playsinline preload="none" disablepictureinpicture></video>
+    <video class="layer v" muted playsinline preload="none" disablepictureinpicture></video>
+    <video class="layer v" muted playsinline preload="none" disablepictureinpicture></video>
+    <video class="layer v" muted playsinline preload="none" disablepictureinpicture></video>
+    <video class="layer v" muted playsinline preload="none" disablepictureinpicture></video>
+    <svg class="hot" id="hot" viewBox="0 0 800 450" preserveAspectRatio="none" aria-label="Shop this room"></svg>
+    <div class="pins" id="pins" aria-hidden="true"></div>
+  </div>
+</div>
+<div id="hotTip" role="status" aria-live="polite"></div>
+<div id="shade"></div>
+
+<header class="hdr" id="hdr">
+  <a class="brand" href="index.html" aria-label="Shades N Shadows, home"><img id="logoSm" alt=""><span><b id="bName"></b><small id="bTag"></small></span></a>
+  <nav class="nav" id="nav" aria-label="Main"></nav>
+  <a class="btn" href="pages.html#/contact">Get a quote</a>
+  <button class="menu-btn" id="menuBtn" aria-label="Open menu" aria-expanded="false"><span></span><span></span><span></span></button>
+</header>
+<div class="drawer" id="drawer" aria-hidden="true"></div>
+<nav class="steps" id="steps" aria-label="Tour"></nav>
+
+<div id="ui">
+  <!-- 0 · hero -->
+  <div class="grp show" id="heroG">
+    <div class="h-copy">
+      <div class="h-logo"><img id="logoLg" alt="Shades N Shadows logo"></div>
+      <p class="h-eb" id="hEb"></p>
+      <h1 class="title" id="hTitle"></h1>
+      <p class="h-lead" id="hLead"></p>
+    </div>
+    <div class="card glass pe" id="heroCard">
+      <div class="c-eb" id="hcEb"></div>
+      <div class="c-num" id="hcNum"></div>
+      <div class="c-count"><i class="dot"></i><span id="hcText"></span></div>
+      <div class="c-hr"></div>
+      <div class="divs" id="hcDivs"></div>
+      <button class="btn" id="enterBtn" type="button"><span id="enterLbl"></span><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3v10M3.5 8.5 8 13l4.5-4.5"/></svg></button>
+    </div>
+    <div class="hint" id="hint"></div>
+  </div>
+
+  <!-- 1 · street -->
+  <div class="grp" id="streetG">
+    <section class="intro glass" id="intro" aria-labelledby="introT"></section>
+    <div class="bwrap" id="walkWrap"><button class="btn pe" id="walkBtn" type="button"><span id="walkLbl"></span><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8h10M8.5 3.5 13 8l-4.5 4.5"/></svg></button></div>
+  </div>
+
+  <!-- 1–4 · one card per space -->
+  <div class="card glass" id="stopCard" role="region" aria-live="polite"></div>
+  <div class="room" id="room"></div>
+
+  <!-- design notes shown while the camera travels between rooms -->
+  <div class="idea" id="idea" aria-live="polite"></div>
+
+  <!-- 5 · the end: footer over the calm (lake) side of the terrace -->
+  <div class="grp" id="finG">
+    <div class="fin-fade"></div>
+    <footer class="foot" id="foot" aria-label="Shades N Shadows"></footer>
+    <div class="again-wrap"><button class="again" id="again" type="button"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 8a5.5 5.5 0 1 0 1.7-4"/><path d="M2.5 2.5v3h3"/></svg>Start the tour again</button></div>
+  </div>
+</div>
+
+<!-- popup: once per visit, when the visitor reaches the street -->
+<div class="pop" id="pop" hidden>
+  <div class="pop-bg" data-close></div>
+  <div class="pop-card" role="dialog" aria-modal="true" aria-labelledby="popT" aria-describedby="popD"></div>
+</div>
+
+<script>
+(() => {
+'use strict';
+const S = window.SNS, T = S.pages.home.tour, C = S.contact;
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const ARROW = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8h10M8.5 3.5 13 8l-4.5 4.5"/></svg>';
+const ICON = {
+  mail: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3.5" width="12" height="9" rx="1.5"/><path d="m2.5 4.5 5.5 4 5.5-4"/></svg>',
+  phone: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5.5 2.5 4 2.6c-.9.1-1.6.9-1.5 1.8.5 4.9 4.2 8.6 9.1 9.1.9.1 1.7-.6 1.8-1.5l.1-1.5-2.8-1.2-1.3 1.3a7 7 0 0 1-3.8-3.8l1.3-1.3z"/></svg>',
+  pin: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8 14.5s4.5-4.2 4.5-7.8a4.5 4.5 0 0 0-9 0c0 3.6 4.5 7.8 4.5 7.8z"/><circle cx="8" cy="6.7" r="1.6"/></svg>'
+};const DOWN = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3v10M3.5 8.5 8 13l4.5-4.5"/></svg>';
+const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const raf = () => new Promise(r => requestAnimationFrame(r));
+const once = (el, ev) => new Promise(r => el.addEventListener(ev, r, { once: true }));
+const product = id => S.products.find(p => p.id === id);
+const division = id => S.divisions.find(d => d.id === id);
+const pageLink = id => id === 'home' ? 'index.html' : 'pages.html#/' + id;
+const initials = n => n.replace(/[^A-Za-z ]/g, '').split(' ').filter(Boolean).slice(0, 2).map(w => w[0]).join('');
+
+/* =====================================================================
+   Fill the page from content.js
+   ===================================================================== */
+$('#logoSm').src = $('#logoLg').src = S.company.logo;
+$('#bName').textContent = S.company.name;
+$('#bTag').textContent = S.company.tagline;
+$('#nav').innerHTML = S.nav.map(n => `<a href="${pageLink(n.id)}"${n.id === 'home' ? ' class="on" aria-current="page"' : ''}>${esc(n.label)}</a>`).join('');
+$('#drawer').innerHTML = S.nav.map(n => `<a href="${pageLink(n.id)}">${esc(n.label)}</a>`).join('') +
+  `<div class="d-foot">${esc(C.email)}<br>${C.team.map(t => `${esc(t.name)} · <a href="tel:${t.tel}">${esc(t.phone)}</a>`).join('<br>')}</div>`;
+$('#hEb').textContent = S.pages.home.eyebrow;
+$('#hTitle').innerHTML = `<span>${esc(T.heroTitle[0])}</span> <span>${esc(T.heroTitle[1]).replace('light', '<em>light</em>')}</span>`;
+$('#hLead').textContent = S.pages.home.lead;
+$('#hcEb').textContent = T.heroCardEyebrow;
+$('#hcNum').textContent = S.products.length;
+$('#hcText').textContent = T.heroCardText;
+$('#hcDivs').innerHTML = S.divisions.map(d => `<a href="pages.html#/products/${d.id}"><span class="n">${d.number}</span><span class="t">${esc(d.name)}</span><span class="k">${S.products.filter(p => p.division === d.id).length} products</span>${ARROW}</a>`).join('');
+$('#enterLbl').textContent = T.enterLabel;
+$('#hint').innerHTML = esc(T.scrollHint) + DOWN;
+$('#walkLbl').textContent = T.walkLabel;
+const STOPS = T.stops;
+$('#steps').innerHTML = STOPS.map((s, i) => `<button type="button" data-i="${i}"><i></i><span>${esc(s.label)}</span></button>`).join('');
+
+const twoLine = t => `<span>${esc(t[0])}</span> <em>${esc(t[1])}</em>`;
+
+// approach: who we are + the three divisions
+$('#intro').innerHTML = `
+  <div class="c-eb">${esc(T.intro.eyebrow)}</div>
+  <h2 class="i-title" id="introT">${twoLine(T.intro.title)}</h2>
+  <p class="i-text">${esc(T.intro.text)}</p>
+  <div class="divs">${S.divisions.map(d => `<a href="pages.html#/products/${d.id}"><span class="n">${d.number}</span><span class="t">${esc(d.name)}</span><span class="k">${esc(d.summary.split(',')[0].replace(/\.$/, ''))}</span>${ARROW}</a>`).join('')}</div>`;
+
+// the end: footer (every link comes from content.js; socials and legal only appear once they are filled in)
+const F = T.footer;
+const socials = Object.entries(C.social || {}).filter(([, url]) => url);
+// two managers share a number in the source documents: list each number once, with everyone on it
+const phones = [...C.team.reduce((m, t) => { const p = m.get(t.tel) || { tel: t.tel, phone: t.phone, names: [] }; p.names.push(t.name); return m.set(t.tel, p); }, new Map()).values()];
+$('#foot').innerHTML = `
+  <div class="ft-lead">
+    <div class="c-eb">${esc(F.eyebrow || 'Get in touch')}</div>
+    <h2 class="ft-title">${twoLine(F.title)}</h2>
+    <p class="ft-text">${esc(F.text)}</p>
+    <div class="ft-act">
+      <a class="btn" href="${esc(F.browseHref)}">${esc(F.browse)} ${ARROW}</a>
+      <a class="btn line" href="${esc(F.enquireHref)}">${esc(F.enquire)}</a>
+    </div>
+  </div>
+  <div class="ft-cols">
+    <div><h3>Collections</h3><ul class="ft-links">${F.collections.map((c, i) => `<li><a href="${esc(c.href)}"><span class="n">0${i + 1}</span><span class="t">${esc(c.label)}</span>${ARROW}</a></li>`).join('')}</ul></div>
+    <div><h3>Contact</h3><ul class="ct">
+      <li><a href="mailto:${esc(C.email)}"><i aria-hidden="true">${ICON.mail}</i><span>${esc(C.email)}</span></a></li>
+      <li><span class="row"><i aria-hidden="true">${ICON.pin}</i><span>${esc(C.address.slice(1).join(', '))}</span></span></li>
+      ${phones.map(t => `<li><a href="tel:${t.tel}"><i aria-hidden="true">${ICON.phone}</i><span>${esc(t.phone)}<small>${esc(t.names.join(' · '))}</small></span></a></li>`).join('')}
+    </ul></div>
+    ${socials.length ? `<div><h3>Follow</h3><ul>${socials.map(([k, url]) => `<li><a href="${esc(url)}" target="_blank" rel="noopener">${esc(k[0].toUpperCase() + k.slice(1))}</a></li>`).join('')}</ul></div>` : ''}
+  </div>
+  <div class="ft-bot">
+    <a class="ft-mark" href="index.html"><img src="${esc(S.company.logo)}" alt="" width="26" height="26"><span>© ${new Date().getFullYear()} ${esc(S.company.name)} · ${esc(S.company.location)}</span></a>
+    ${F.legal.length ? `<nav aria-label="Legal">${F.legal.map(l => `<a href="${esc(l.href)}">${esc(l.label)}</a>`).join('')}</nav>` : ''}
+  </div>`;
+// popup
+const P = T.popup;
+$('#pop .pop-card').innerHTML = `
+  <button class="p-x" type="button" data-close aria-label="Close"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 4l8 8M12 4l-8 8"/></svg></button>
+  <span class="p-eb">${esc(P.eyebrow)}</span>
+  <h2 class="p-title" id="popT"><span>${esc(P.title[0])}</span><em>${esc(P.title[1])}</em></h2>
+  <p class="p-text" id="popD">${esc(P.text)}</p>
+  <div class="p-act">
+    <button class="btn line" type="button" data-close>${esc(P.dismiss)}</button>
+    <a class="btn" href="${esc(P.href)}" data-cta>${esc(P.cta)} ${ARROW}</a>
+  </div>`;
+
+// mobile menu
+const menuBtn = $('#menuBtn');
+function setMenu(open) {
+  document.body.classList.toggle('menu-open', open);
+  menuBtn.setAttribute('aria-expanded', open); menuBtn.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+  $('#drawer').setAttribute('aria-hidden', !open);
+}
+menuBtn.addEventListener('click', () => setMenu(!document.body.classList.contains('menu-open')));
+
+/* =====================================================================
+   Camera plane: a 16:9 box that always covers the screen
+   ===================================================================== */
+const BASE = 'https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/';
+const CLIPS = [
+  'hf_20261127_015442_3d710d97-7388-4ae9-9a95-cc9f099b5d81.mp4', // 1 dive from the air to the street
+  'hf_20261127_015919_87269a3f-4b22-4b74-9e8c-dddf529cb804.mp4', // 2 along the street (scrubbed by scroll)
+  'hf_20261127_020218_319a79ea-39d5-4619-8b31-8c5553b59359.mp4', // 3 up the path, door opens
+  'hf_20261127_043346_fbb4bce0-f168-4c0f-9c93-b047061c52ff.mp4', // 4 into the living room
+  'hf_20261127_043629_834a27b9-5a57-469e-a386-288ee61f33f5.mp4', // 5 to the kitchen
+  'hf_20261127_043923_76713476-71d3-43e2-8d21-e4febe7cd0a2.mp4', // 6 out to the terrace
+  'hf_20261127_021542_785aead1-23da-4d25-84df-a9660b41a691.mp4'  // 7 turn back to the house
+];
+const plane = $('#plane'), still = $('#still'), canvas = $('#street');
+const vids = [...document.querySelectorAll('video.v')];
+const layers = [still, canvas, ...vids];
+vids.forEach(v => { v.muted = true; v.playsInline = true; });
+
+let focus = .56;
+const isPortrait = () => innerWidth / innerHeight < 1;
+function layout() {
+  const vw = innerWidth, vh = innerHeight;
+  let w, h;
+  if (vw / 16 * 9 < vh) { h = vh; w = h * 16 / 9; } else { w = vw; h = w * 9 / 16; }
+  const f = isPortrait() ? focus : .5;
+  plane.style.width = w + 'px'; plane.style.height = h + 'px';
+  plane.style.transform = `translate3d(${(vw - w) * f}px,${(vh - h) / 2}px,0)`;
+}
+function setFocus(f, animate) {
+  if (animate && !reduced) { plane.classList.add('ease'); clearTimeout(setFocus.t); setFocus.t = setTimeout(() => plane.classList.remove('ease'), 950); }
+  else plane.classList.remove('ease');
+  focus = f; layout();
+}
+addEventListener('resize', () => { plane.classList.remove('ease'); layout(); });
+layout();
+function showLayer(el) {
+  for (const l of layers) if (l !== el) l.classList.remove('on', 'arm');
+  el.classList.remove('arm'); el.classList.add('on');
+}
+const show = (el, on) => el.classList.toggle('show', !!on);
+
+/* =====================================================================
+   Clip loading: one after another, fully into memory
+   ===================================================================== */
+const clipReady = [], clipResolve = [];
+for (let i = 0; i < 7; i++) clipReady[i] = new Promise(r => clipResolve[i] = r);
+// clips are kept in the browser cache, so coming back from a collection is instant
+const clipCache = ('caches' in window) ? caches.open('sns-clips-v1').catch(() => null) : Promise.resolve(null);
+async function fetchRetry(url) {
+  const cache = await clipCache;
+  if (cache) { try { const hit = await cache.match(url); if (hit) return await hit.blob(); } catch (e) {} }
+  for (let a = 0; ; a++) {
+    try {
+      const r = await fetch(url, { mode: 'cors' }); if (!r.ok) throw new Error('HTTP ' + r.status);
+      if (cache) cache.put(url, r.clone()).catch(() => {});
+      return await r.blob();
+    } catch (e) { if (a >= 3) throw e; await sleep(700 * (a + 1)); }
+  }
+}
+// clips load one at a time; `first` lists the ones the current room needs, the rest follow in order
+async function loadAll(first = []) {
+  const order = [...new Set([...first, 0, 1, 2, 3, 4, 5, 6])];
+  for (const i of order) {
+    try {
+      const blob = await fetchRetry(BASE + CLIPS[i]);
+      if (i === 1) { decodeStreet(blob).then(() => clipResolve[1]()); continue; }
+      const v = vids[i]; v.preload = 'auto';
+      const ld = once(v, 'loadeddata'); v.src = URL.createObjectURL(blob); v.load(); await ld;
+      clipResolve[i]();
+    } catch (e) { console.error('clip', i + 1, 'failed', e); }
+  }
+}
+
+/* play a clip; it becomes visible on its first frame (identical to the frame before) */
+async function playClip(i, rate) {
+  await clipReady[i];
+  const v = vids[i];
+  v.pause();
+  if (v.currentTime !== 0) { const sk = once(v, 'seeked'); v.currentTime = 0; await sk; }
+  if (reduced) { await seekEnd(i); return; }
+  return new Promise(resolve => {
+    let shown = false, done = false, lastT = -1, stallAt = 0;
+    const reveal = () => { if (!shown) { shown = true; showLayer(v); } };
+    v.classList.add('arm');
+    if (v.requestVideoFrameCallback) v.requestVideoFrameCallback(() => reveal());
+    else v.addEventListener('playing', () => requestAnimationFrame(() => requestAnimationFrame(reveal)), { once: true });
+    v.addEventListener('playing', () => setTimeout(reveal, 250), { once: true });
+    const finish = () => { if (done) return; done = true; reveal(); v.pause(); resolve(); };
+    v.addEventListener('ended', finish, { once: true });
+    v.defaultPlaybackRate = rate; v.playbackRate = rate;
+    v.play().catch(() => {});
+    (function watch() {
+      if (done) return;
+      const d = v.duration || 0;
+      if (v.ended) return finish();
+      const nearEnd = d && v.currentTime >= d - .06;
+      if (v.currentTime !== lastT) { lastT = v.currentTime; stallAt = performance.now(); }
+      else if (nearEnd && performance.now() - stallAt > 300) return finish();
+      if (v.paused && !v.ended) { if (nearEnd) return finish(); v.playbackRate = rate; v.play().catch(() => {}); }
+      requestAnimationFrame(watch);
+    })();
+  });
+}
+/* jump straight to a clip's last frame (used when going back or skipping) */
+async function seekEnd(i) {
+  await clipReady[i];
+  const v = vids[i]; v.pause();
+  // land inside the last frame; seeking to exactly `duration` can show the wrong frame
+  const endT = Math.max(0, v.duration - .5 / 24);
+  if (Math.abs(v.currentTime - endT) > .03) { const sk = once(v, 'seeked'); v.currentTime = endT; await sk; }
+  await raf(); await raf();
+  showLayer(v);
+}
+
+/* =====================================================================
+   Street: clip 2 decoded once into frames, then scrubbed by scroll
+   ===================================================================== */
+let N = 121;
+const frames = [], bmps = new Map(), bmpLoading = new Set();
+const ctx = canvas.getContext('2d');
+let CW = 1600, CH = 904, needDraw = true, BMP_CAP = 36;
+
+function parseMP4(buf) {
+  const dv = new DataView(buf), u8 = new Uint8Array(buf);
+  const kids = (s, e) => { const out = []; let p = s;
+    while (p + 8 <= e) { let size = dv.getUint32(p), hdr = 8; const type = String.fromCharCode(u8[p + 4], u8[p + 5], u8[p + 6], u8[p + 7]);
+      if (size === 1) { size = Number(dv.getBigUint64(p + 8)); hdr = 16; } else if (size === 0) size = e - p;
+      if (size < hdr) break; out.push({ type, d: p + hdr, e: p + size }); p += size; }
+    return out; };
+  const get = (l, t) => l.find(b => b.type === t);
+  const moov = get(kids(0, u8.length), 'moov'); if (!moov) throw new Error('no moov');
+  for (const trak of kids(moov.d, moov.e).filter(b => b.type === 'trak')) {
+    const mdia = get(kids(trak.d, trak.e), 'mdia'); if (!mdia) continue;
+    const mk = kids(mdia.d, mdia.e); const hdlr = get(mk, 'hdlr');
+    if (!hdlr || String.fromCharCode(...u8.subarray(hdlr.d + 8, hdlr.d + 12)) !== 'vide') continue;
+    const mdhd = get(mk, 'mdhd'); const timescale = dv.getUint32(mdhd.d + (u8[mdhd.d] === 1 ? 20 : 12));
+    const minf = get(mk, 'minf'); const stbl = get(kids(minf.d, minf.e), 'stbl'); const sk = kids(stbl.d, stbl.e);
+    const stsd = get(sk, 'stsd'); const entry = kids(stsd.d + 8, stsd.e)[0];
+    const width = dv.getUint16(entry.d + 24), height = dv.getUint16(entry.d + 26);
+    const avcC = get(kids(entry.d + 78, entry.e), 'avcC'); if (!avcC) throw new Error('no avcC');
+    const desc = u8.slice(avcC.d, avcC.e); const hx = n => n.toString(16).padStart(2, '0');
+    const codec = 'avc1.' + hx(desc[1]) + hx(desc[2]) + hx(desc[3]);
+    const stsz = get(sk, 'stsz'); const fixed = dv.getUint32(stsz.d + 4), count = dv.getUint32(stsz.d + 8);
+    const sizes = []; for (let i = 0; i < count; i++) sizes.push(fixed || dv.getUint32(stsz.d + 12 + i * 4));
+    const offs = []; const stco = get(sk, 'stco');
+    if (stco) { const n = dv.getUint32(stco.d + 4); for (let i = 0; i < n; i++) offs.push(dv.getUint32(stco.d + 8 + i * 4)); }
+    else { const co = get(sk, 'co64'); const n = dv.getUint32(co.d + 4); for (let i = 0; i < n; i++) offs.push(Number(dv.getBigUint64(co.d + 8 + i * 8))); }
+    const stsc = get(sk, 'stsc'); const sn = dv.getUint32(stsc.d + 4); const sc = [];
+    for (let i = 0; i < sn; i++) sc.push([dv.getUint32(stsc.d + 8 + i * 12), dv.getUint32(stsc.d + 12 + i * 12)]);
+    const sOff = []; let si = 0;
+    for (let c = 0; c < offs.length && si < count; c++) { let spc = 0; for (const [fc, n] of sc) { if (fc <= c + 1) spc = n; else break; }
+      let o = offs[c]; for (let k = 0; k < spc && si < count; k++) { sOff[si] = o; o += sizes[si]; si++; } }
+    const stss = get(sk, 'stss'); let sync = null;
+    if (stss) { sync = new Set(); const n = dv.getUint32(stss.d + 4); for (let i = 0; i < n; i++) sync.add(dv.getUint32(stss.d + 8 + i * 4) - 1); }
+    const stts = get(sk, 'stts'); const dts = [], durs = [];
+    { let t = 0; const n = dv.getUint32(stts.d + 4); for (let i = 0; i < n; i++) { const c = dv.getUint32(stts.d + 8 + i * 8), d = dv.getUint32(stts.d + 12 + i * 8); for (let k = 0; k < c; k++) { dts.push(t); durs.push(d); t += d; } } }
+    const cto = new Array(count).fill(0); const ctts = get(sk, 'ctts');
+    if (ctts) { const v1 = u8[ctts.d] === 1; const n = dv.getUint32(ctts.d + 4); let j = 0;
+      for (let i = 0; i < n; i++) { const c = dv.getUint32(ctts.d + 8 + i * 8); const o = v1 ? dv.getInt32(ctts.d + 12 + i * 8) : dv.getUint32(ctts.d + 12 + i * 8); for (let k = 0; k < c; k++) cto[j++] = o; } }
+    const samples = []; for (let i = 0; i < count; i++) samples.push({ off: sOff[i], size: sizes[i], key: sync ? sync.has(i) : true,
+      ts: Math.round((dts[i] + cto[i]) * 1e6 / timescale), dur: Math.round((durs[i] || 0) * 1e6 / timescale) });
+    return { codec, desc, width, height, samples, u8 };
+  }
+  throw new Error('no video track');
+}
+function frameDone(i, blob) { frames[i] = blob; needDraw = true; }
+async function decodeWebCodecs(blob) {
+  if (!('VideoDecoder' in window) || !('EncodedVideoChunk' in window)) throw new Error('no WebCodecs');
+  const t = parseMP4(await blob.arrayBuffer());
+  const cfg = { codec: t.codec, description: t.desc, codedWidth: t.width, codedHeight: t.height };
+  if (!(await VideoDecoder.isConfigSupported(cfg)).supported) throw new Error('codec not supported');
+  N = t.samples.length;
+  const idxOf = new Map(t.samples.map(s => s.ts).sort((a, b) => a - b).map((ts, i) => [ts, i]));
+  const work = document.createElement('canvas'); work.width = CW; work.height = CH; const wx = work.getContext('2d');
+  const pend = []; let err = null;
+  const dec = new VideoDecoder({
+    output: fr => { const i = idxOf.get(fr.timestamp); wx.drawImage(fr, 0, 0, CW, CH); fr.close(); if (i == null) return;
+      pend.push(new Promise(r => work.toBlob(b => { frameDone(i, b); r(); }, 'image/jpeg', .9))); },
+    error: e => { err = e; }
+  });
+  dec.configure(cfg);
+  for (const s of t.samples) {
+    if (err) break;
+    dec.decode(new EncodedVideoChunk({ type: s.key ? 'key' : 'delta', timestamp: s.ts, duration: s.dur, data: t.u8.subarray(s.off, s.off + s.size) }));
+    if (dec.decodeQueueSize > 24) await new Promise(r => dec.addEventListener('dequeue', r, { once: true }));
+  }
+  await dec.flush(); await Promise.all(pend); try { dec.close(); } catch (e) {}
+  if (err) throw err;
+  for (let i = 0; i < N; i++) if (!frames[i]) throw new Error('missing frame ' + i);
+}
+async function decodeBySeeking(blob) {
+  const v = document.createElement('video'); v.muted = true; v.playsInline = true; v.preload = 'auto';
+  const ld = once(v, 'loadeddata'); v.src = URL.createObjectURL(blob); await ld;
+  N = Math.max(2, Math.round(v.duration * 24));
+  const work = document.createElement('canvas'); work.width = CW; work.height = CH; const wx = work.getContext('2d');
+  for (let i = 0; i < N; i++) {
+    const sk = once(v, 'seeked'); v.currentTime = Math.min((i + .5) / 24, v.duration - .001); await sk;
+    wx.drawImage(v, 0, 0, CW, CH);
+    frameDone(i, await new Promise(r => work.toBlob(r, 'image/jpeg', .9)));
+  }
+}
+async function decodeStreet(blob) {
+  // size the frames to the screen: the plane's real pixel width, capped at the clip's native 1912
+  const need = Math.max(innerWidth, innerHeight * 16 / 9) * Math.min(devicePixelRatio || 1, 2);
+  CW = need > 1700 ? 1912 : need > 1100 ? 1600 : 1024; CH = Math.round(CW * 1080 / 1912);
+  BMP_CAP = CW > 1600 ? 24 : 36;
+  canvas.width = CW; canvas.height = CH;
+  try { await decodeWebCodecs(blob); }
+  catch (e) { console.warn('WebCodecs failed, decoding by seeking:', e); frames.length = 0; await decodeBySeeking(blob); }
+}
+function want(i) {
+  if (i < 0 || i >= N || !frames[i] || bmps.has(i) || bmpLoading.has(i)) return;
+  bmpLoading.add(i);
+  createImageBitmap(frames[i]).then(b => {
+    bmpLoading.delete(i); bmps.set(i, b); needDraw = true;
+    while (bmps.size > BMP_CAP) { const cur = progress * (N - 1); let far = -1, fd = -1;
+      for (const k of bmps.keys()) { const d = Math.abs(k - cur); if (d > fd) { fd = d; far = k; } }
+      bmps.get(far).close(); bmps.delete(far); }
+  }).catch(() => bmpLoading.delete(i));
+}
+function drawStreet() {
+  const f = Math.min(N - 1, Math.max(0, progress * (N - 1))), a = Math.floor(f), t = f - a;
+  for (let k = a - 2; k <= a + 3; k++) want(k);
+  const A = bmps.get(a); if (!A) return false;
+  ctx.imageSmoothingQuality = 'high'; ctx.globalAlpha = 1; ctx.drawImage(A, 0, 0, CW, CH);
+  if (t > .001) { const B = bmps.get(a + 1); if (B) { ctx.globalAlpha = t; ctx.drawImage(B, 0, 0, CW, CH); ctx.globalAlpha = 1; } else return false; }
+  return true;
+}
+async function streetFrameAt(p) { await clipReady[1]; progress = target = p; while (!drawStreet()) await raf(); needDraw = false; }
+
+/* =====================================================================
+   The journey: stops 0 Arrival · 1 Approach · 2 Living · 3 Kitchen ·
+   4 Terrace · 5 Contact
+   ===================================================================== */
+const FOCUS = [.56, null, .16, .63, .5, .5];      // which part of the photo stays in view on portrait screens
+let stop = 0, busy = false, progress = 0, target = 0, auto = null;
+const heroG = $('#heroG'), streetG = $('#streetG'), finG = $('#finG'), card = $('#stopCard'), room = $('#room'), steps = $('#steps');
+
+function setSteps() {
+  steps.querySelectorAll('button').forEach((b, i) => {
+    b.classList.toggle('on', i === stop); b.classList.toggle('done', i < stop);
+    b.setAttribute('aria-current', i === stop ? 'step' : 'false');
+  });
+  steps.classList.toggle('busy', busy);
+}
+function setBusy(b) {
+  busy = b; setSteps();
+  // moving on: forget the remembered room (it is set again when a collection is opened)
+  if (b && location.hash) history.replaceState(null, '', location.href.split('#')[0]);
+}
+let restoreAtHouse = false;
+
+function chipHTML(id) {
+  const p = product(id); if (!p) return '';
+  const th = p.images && p.images.length ? `<img src="${esc(p.images[0])}" alt="" loading="lazy">` : esc(initials(p.name));
+  return `<a class="chip" href="${collectionLink(p.id, STOPS[cardFor] ? STOPS[cardFor].id : 'home')}"><span class="th">${th}</span>${esc(p.name)}</a>`;
+}
+const FOLD = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6l4 4 4-4"/></svg>';
+let cardFor = -1;
+function showCard(k) {
+  if (cardFor === k && card.classList.contains('show')) return;
+  cardFor = k;
+  const s = STOPS[k], d = division(s.division);
+  const fill = () => {
+    const mini = card.classList.contains('mini');
+    card.innerHTML = `
+      ${s.hotspots ? `<button class="fold" type="button" data-fold aria-expanded="${!mini}" aria-label="${mini ? 'Show' : 'Hide'} room details">${FOLD}</button>` : ''}
+      <div class="c-eb">${esc(d.name)} division · In this space</div>
+      <div class="s-title">${esc(s.title)}</div>
+      <p class="s-text">${esc(s.text)}</p>
+      ${s.hotspots ? `<div class="shop-hint"><i></i>${esc(T.shopHint || 'Tap anything in the room to shop it')}</div>` : ''}
+      <div class="c-hr" style="margin-bottom:calc(14 * var(--u))"></div>
+      <div class="chips">${s.products.map(chipHTML).join('')}</div>
+      <button class="btn" type="button" data-next>${esc(s.next)} ${k === 4 ? ARROW : DOWN}</button>`;
+    show(card, true);
+  };
+  if (card.classList.contains('show')) { show(card, false); setTimeout(fill, 260); } else fill();
+  room.textContent = s.title;
+  room.style.opacity = 1;
+  if (k !== 1) setHot(k);            // the approach turns on in tick(), once the camera has fully stopped
+}
+function hideCard() { cardFor = -1; show(card, false); room.style.opacity = 0; setHot(-1); }
+card.addEventListener('click', e => {
+  if (e.target.closest('[data-next]')) next();
+  if (e.target.closest('.chip')) rememberRoom();
+  const f = e.target.closest('[data-fold]');
+  if (f) { const mini = card.classList.toggle('mini'); f.setAttribute('aria-expanded', !mini); f.setAttribute('aria-label', mini ? 'Show room details' : 'Hide room details'); placePinsSoon(60); }
+});
+
+/* =====================================================================
+   Shop the room — every object we sell is a clickable shape over the
+   photo (shapes live in content.js → tour.stops[].hotspots, on an
+   800×450 grid). Shapes sit inside the camera plane, so they move and
+   scale with it on every screen size, zoom level and crop.
+   ===================================================================== */
+const hot = $('#hot'), pins = $('#pins'), tip = $('#hotTip');
+const SVGNS = 'http://www.w3.org/2000/svg';
+let hotFor = -1, inert = [];
+function inPoly(x, y, pts) {
+  let c = false;
+  for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) {
+    const [xi, yi] = pts[i], [xj, yj] = pts[j];
+    if ((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) c = !c;
+  }
+  return c;
+}
+// is this screen point on something we don't sell?
+function isInert(cx, cy) {
+  if (!inert.length) return false;
+  const r = plane.getBoundingClientRect();
+  const gx = (cx - r.left) / r.width * 800, gy = (cy - r.top) / r.height * 450;
+  return inert.some(p => inPoly(gx, gy, p));
+}
+if (/[?&]hot=debug/.test(location.search)) hot.classList.add('debug');
+const collectionLink = (id, stopId) => `pages.html#/product/${id}?from=${stopId}`;
+const ptsOf = s => s.trim().split(/\s+/).map(p => p.split(',').map(Number));
+function bboxOf(pts) {
+  const xs = pts.map(p => p[0]), ys = pts.map(p => p[1]);
+  return { x0: Math.min(...xs), y0: Math.min(...ys), x1: Math.max(...xs), y1: Math.max(...ys) };
+}
+function buildHot(k) {
+  const s = STOPS[k];
+  hot.textContent = ''; pins.textContent = ''; inert = [];
+  if (!s || !s.hotspots) return;
+  const best = new Map();                                     // largest shape per collection gets the marker
+  s.hotspots.forEach(h => {
+    const p = h.product && product(h.product);
+    // not sold here (sofa, rug, lamps…): no element at all, just a dead zone, so a
+    // click on the sofa never falls through to the floor or the window behind it
+    if (!p) { inert.push(ptsOf(h.points)); return; }
+    const poly = document.createElementNS(SVGNS, 'polygon');
+    poly.setAttribute('points', h.points);
+    const a = document.createElementNS(SVGNS, 'a');
+    a.setAttribute('class', 'obj');
+    a.setAttribute('href', collectionLink(p.id, s.id));
+    a.setAttribute('aria-label', `${h.label}: open the ${p.name} collection`);
+    a.dataset.product = p.id; a.dataset.label = h.label;
+    a.appendChild(poly); hot.appendChild(a);
+    const pts = ptsOf(h.points), b = bboxOf(pts), area = (b.x1 - b.x0) * (b.y1 - b.y0);
+    const at = h.pin ? h.pin.split(',').map(Number) : [(b.x0 + b.x1) / 2, (b.y0 + b.y1) / 2];
+    if (!best.has(p.id) || best.get(p.id).area < area) best.set(p.id, { area, at });
+  });
+  for (const [id, { at }] of best) {
+    const d = document.createElement('i');
+    d.className = 'pin'; d.dataset.product = id; d.dataset.at = at.join(',');
+    d.style.left = (at[0] / 8) + '%'; d.style.top = (at[1] / 4.5) + '%';
+    pins.appendChild(d);
+  }
+}
+/* Markers must sit on a visible, uncovered part of their object. On a
+   cropped portrait screen or under the room card the preferred spot may
+   be hidden, so look for the nearest spot that really hits the object. */
+function placePins() {
+  if (hotFor < 0) return;
+  const pr = plane.getBoundingClientRect(), m = 26;
+  const shapes = STOPS[hotFor].hotspots;
+  for (const pin of pins.querySelectorAll('.pin')) {
+    const id = pin.dataset.product;
+    const hits = (gx, gy) => {
+      const x = pr.left + gx / 800 * pr.width, y = pr.top + gy / 450 * pr.height;
+      if (x < m || y < m || x > innerWidth - m || y > innerHeight - m) return false;
+      const el = document.elementFromPoint(x, y), a = el && el.closest && el.closest('.obj');
+      return !!a && a.dataset.product === id && !isInert(x, y);
+    };
+    const [px, py] = pin.dataset.at.split(',').map(Number);
+    let spot = hits(px, py) ? [px, py] : null;
+    if (!spot) {
+      let bestD = Infinity;
+      for (const h of shapes) {
+        if (h.product !== id) continue;
+        const b = bboxOf(ptsOf(h.points)), cx = (b.x0 + b.x1) / 2, cy = (b.y0 + b.y1) / 2;
+        for (let gx = b.x0 + 6; gx <= b.x1 - 6; gx += 10) for (let gy = b.y0 + 6; gy <= b.y1 - 6; gy += 10) {
+          const dd = (gx - cx) ** 2 + (gy - cy) ** 2;
+          if (dd < bestD && hits(gx, gy)) { bestD = dd; spot = [gx, gy]; }
+        }
+      }
+    }
+    pin.hidden = !spot;
+    if (spot) { pin.style.left = (spot[0] / 8) + '%'; pin.style.top = (spot[1] / 4.5) + '%'; }
+  }
+}
+let pinT = 0;
+const placePinsSoon = (ms = 120) => { clearTimeout(pinT); pinT = setTimeout(placePins, ms); };
+addEventListener('resize', () => placePinsSoon(200));
+plane.addEventListener('transitionend', e => { if (e.target === plane) placePinsSoon(30); });
+card.addEventListener('transitionend', e => { if (e.target === card) placePinsSoon(30); });
+function setHot(k) {
+  if (k === hotFor) return;
+  hotFor = k; hideTip();
+  if (k < 0 || !STOPS[k] || !STOPS[k].hotspots) { hot.classList.remove('on'); pins.classList.remove('on'); return; }
+  buildHot(k);
+  hot.classList.add('on'); pins.classList.add('on');
+  placePinsSoon(reduced ? 0 : 960);   // after the camera's focus move and the card have settled
+}
+function lightUp(id) {
+  hot.querySelectorAll('.obj').forEach(o => o.classList.toggle('lit', o.dataset.product === id));
+  pins.querySelectorAll('.pin').forEach(o => o.classList.toggle('lit', o.dataset.product === id));
+}
+function showTip(a, x, y) {
+  const p = product(a.dataset.product);
+  tip.innerHTML = `<i></i>${esc(a.dataset.label)}<small>· ${esc(p.name)}</small>${ARROW}`;
+  const hw = tip.offsetWidth / 2 + 8, top = 96;              // never under the header
+  tip.style.left = Math.min(innerWidth - hw, Math.max(hw, x)) + 'px';
+  tip.style.top = Math.max(top + tip.offsetHeight + 10, y) + 'px';
+  tip.classList.add('show');
+  lightUp(a.dataset.product);
+}
+function hideTip() { tip.classList.remove('show'); lightUp(null); }
+function deadAt(e) { const d = isInert(e.clientX, e.clientY); hot.classList.toggle('dead', d); return d; }
+hot.addEventListener('pointermove', e => {
+  const dead = deadAt(e);
+  if (e.pointerType !== 'mouse') return;
+  const a = e.target.closest('.obj');
+  if (a && !dead) showTip(a, e.clientX, e.clientY - 6); else hideTip();
+});
+hot.addEventListener('pointerdown', deadAt);
+// a click or tap on a non-sold object does nothing (keyboard activation has detail 0 and always opens)
+hot.addEventListener('click', e => {
+  if (e.detail > 0 && e.target.closest('.obj') && isInert(e.clientX, e.clientY)) { e.preventDefault(); e.stopImmediatePropagation(); }
+}, true);
+hot.addEventListener('pointerleave', () => { hideTip(); hot.classList.remove('dead'); });
+hot.addEventListener('focusin', e => {
+  const a = e.target.closest('.obj'); if (!a) return;
+  // label at the object's centre, kept on screen (big shapes like ceilings reach under the header)
+  const r = a.getBoundingClientRect();
+  const x = Math.min(innerWidth - 40, Math.max(40, r.left + r.width / 2));
+  const t = Math.max(r.top, 0), b = Math.min(r.bottom, innerHeight);
+  const y = Math.min(innerHeight - 60, (t + b) / 2);
+  showTip(a, x, y);
+});
+hot.addEventListener('focusout', hideTip);
+// remember where the visitor was, so Back returns to this room
+function rememberRoom() {
+  const s = STOPS[stop];
+  if (s && stop >= 1 && stop <= 4) history.replaceState(null, '', '#' + s.id);
+}
+hot.addEventListener('click', e => { if (e.target.closest('.obj')) { rememberRoom(); hideTip(); } });
+
+/* ---------- forward ---------- */
+async function next() {
+  if (busy) return;
+  if (stop === 0) return flyDown();
+  if (stop === 1) {
+    if (progress < .97) { walkTo(1); return; }
+    return enterHome();
+  }
+  if (stop === 2) return travel(() => withIdea('kitchen', () => playClip(4, 1.3)), 3);
+  if (stop === 3) return travel(() => withIdea('terrace', async () => { await playClip(5, 1.5); await sleep(reduced ? 0 : 400); await playClip(6, 1.35); }), 4);
+  if (stop === 4) return finale();
+}
+async function flyDown() {
+  setBusy(true);
+  show(heroG, false);
+  await sleep(200);
+  await playClip(0, 1.7);
+  await streetFrameAt(0);
+  showLayer(canvas);
+  stop = 1; setFocus(.5, true);
+  show(streetG, true); $('#walkWrap').classList.remove('off');
+  setBusy(false);
+  popupSoon();
+}
+
+/* ---------- popup: once per visit, when the visitor reaches the street ---------- */
+const pop = $('#pop');
+let popOpen = false, popReturn = null;
+const popSeen = () => { try { return sessionStorage.getItem('sns.popup') === '1'; } catch (e) { return false; } };
+function popupSoon() {
+  if (popSeen()) return;
+  setTimeout(() => { if (stop === 1 && !busy && !popOpen && !popSeen()) openPopup(); }, reduced ? 300 : 700);
+}
+function openPopup() {
+  try { sessionStorage.setItem('sns.popup', '1'); } catch (e) {}
+  popOpen = true; popReturn = document.activeElement;
+  pop.hidden = false;
+  pop.offsetWidth;                                   // start the entrance from the hidden state
+  pop.classList.add('in');
+  setTimeout(() => pop.querySelector('[data-cta]').focus({ preventScroll: true }), reduced ? 0 : 60);
+}
+function closePopup() {
+  if (!popOpen) return;
+  popOpen = false; pop.classList.remove('in');
+  setTimeout(() => { if (!popOpen) pop.hidden = true; }, reduced ? 0 : 320);
+  if (popReturn && popReturn.focus && popReturn !== document.body) popReturn.focus({ preventScroll: true });
+}
+pop.addEventListener('click', e => { if (e.target.closest('[data-close]')) closePopup(); });
+pop.addEventListener('keydown', e => {
+  if (e.key === 'Escape') { e.preventDefault(); closePopup(); return; }
+  if (e.key !== 'Tab') return;                       // keep Tab inside the dialog
+  const f = [...pop.querySelectorAll('button,a[href]')], first = f[0], last = f[f.length - 1];
+  if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+  else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+});
+async function enterHome() {
+  setBusy(true); hideCard(); show(streetG, false);
+  if (progress < 1) { if (reduced) progress = target = 1; else { walkTo(1); while (progress < 1) await raf(); } }
+  await streetFrameAt(1);
+  stop = 1.5;                       // travelling
+  await withIdea('path', () => playClip(2, 1.35));
+  await withIdea('living', () => playClip(3, 1.3));
+  arrive(2);
+}
+async function travel(fn, to) {
+  setBusy(true); hideCard();
+  await fn();
+  arrive(to);
+}
+/* Design notes fill the stretches where the camera is moving and there is
+   nothing to click. With reduced motion the clips are cut, so the note is
+   simply held on screen for a moment instead. */
+const idea = $('#idea');
+let ideaT = 0;
+function showIdea(key) {
+  const n = T.ideas && T.ideas[key]; if (!n) return;
+  clearTimeout(ideaT);
+  const fill = () => { idea.innerHTML = `<div class="c-eb">${esc(n.eyebrow)}</div><b>${esc(n.title)}</b><p>${esc(n.text)}</p>`; idea.classList.add('show'); };
+  if (idea.classList.contains('show')) { idea.classList.remove('show'); ideaT = setTimeout(fill, 300); } else fill();
+}
+function hideIdea() { clearTimeout(ideaT); idea.classList.remove('show'); }
+async function withIdea(key, fn) {
+  showIdea(key);
+  await fn();
+  if (reduced) await sleep(2200);
+}
+function arrive(k) {
+  hideIdea();
+  stop = k; setFocus(FOCUS[k], true);
+  showCard(k);
+  setBusy(false);
+}
+async function finale() {
+  setBusy(true); hideCard();
+  $('#scene').classList.add('end');
+  await sleep(reduced ? 0 : 160);
+  stop = 5; show(finG, true);
+  setBusy(false);
+}
+
+/* ---------- back / jump (instant cut to that space) ---------- */
+async function jump(k) {
+  if (busy || k === stop) return;
+  setBusy(true); auto = null;
+  hideCard(); hideIdea(); show(heroG, false); show(streetG, false); show(finG, false);
+  $('#scene').classList.remove('end');
+  if (k === 0) { showLayer(still); progress = target = 0; }
+  else if (k === 1) { await streetFrameAt(stop > 1 || restoreAtHouse ? 1 : 0); restoreAtHouse = false; showLayer(canvas); }
+  else if (k === 2) await seekEnd(3);
+  else if (k === 3) await seekEnd(4);
+  else if (k >= 4) await seekEnd(6);
+  stop = k;
+  if (k === 0) { show(heroG, true); setFocus(FOCUS[0], true); }
+  else if (k === 1) { show(streetG, true); setFocus(.5 + .1 * progress, true); needDraw = true; popupSoon(); }
+  else if (k === 5) { $('#scene').classList.add('end'); show(finG, true); setFocus(.5, true); }
+  else { setFocus(FOCUS[k], true); showCard(k); }
+  setBusy(false);
+}
+function prev() {
+  if (busy) return;
+  if (stop === 5) return jump(4);
+  if (stop >= 2) return jump(stop - 1);
+  if (stop === 1) return jump(0);
+}
+
+/* ---------- buttons ---------- */
+$('#enterBtn').addEventListener('click', next);
+$('#walkBtn').addEventListener('click', () => { if (stop === 1 && !busy) { if (reduced) { progress = target = 1; needDraw = true; } else walkTo(1); } });
+$('#again').addEventListener('click', () => jump(0));
+steps.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b || busy) return;
+  const k = +b.dataset.i;
+  if (k === stop + 1 && stop !== 1) next(); else jump(k);
+});
+
+/* =====================================================================
+   Street spring + scroll input
+   ===================================================================== */
+const easeIO = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+function walkTo(to) { auto = { from: progress, to, t0: performance.now(), dur: Math.max(60, 2800 * Math.abs(to - progress)) }; }
+function nudge(d) { auto = null; target = Math.min(1, Math.max(0, target + d)); }
+
+const introEl = $('#intro');
+function tick(now) {
+  if (stop === 1) {
+    if (auto) { const k = Math.min(1, (now - auto.t0) / auto.dur); target = k >= 1 ? auto.to : auto.from + (auto.to - auto.from) * easeIO(k); if (k >= 1) auto = null; }
+    let moved = false;
+    if (progress !== target) { const gap = target - progress; if (Math.abs(gap) < .0004) progress = target; else progress += gap * .085; moved = true; }
+    if (moved || needDraw) {
+      needDraw = false;
+      if (!drawStreet()) needDraw = true;
+      if (moved && isPortrait()) setFocus(.5 + .1 * progress, false);
+    }
+    // the approach card appears as you reach the house
+    if (!busy) {
+      const atHouse = progress > .95;
+      $('#walkWrap').classList.toggle('off', atHouse);
+      introEl.classList.toggle('show', !popOpen && progress < .9);
+      if (atHouse && cardFor !== 1) { showCard(1); acc = 0; lockUntil = performance.now() + 900; }   // pause so a fast scroll still sees it
+      else if (!atHouse && cardFor === 1) hideCard();
+      setHot(progress > .998 && cardFor === 1 ? 1 : (hotFor === 1 ? -1 : hotFor));
+    }
+  }
+  requestAnimationFrame(tick);
+}
+requestAnimationFrame(tick);
+
+let acc = 0, accT = 0, lockUntil = 0;
+function gesture(px) {
+  const now = performance.now();
+  if (now - accT > 350) acc = 0;
+  accT = now;
+  if (now < lockUntil || busy) { acc = 0; return; }
+  acc += px;
+  if (Math.abs(acc) < 120) return;
+  const dir = Math.sign(acc); acc = 0; lockUntil = now + 1100;
+  dir > 0 ? next() : prev();
+}
+function scrollInput(px, scale) {
+  if (document.body.classList.contains('menu-open') || popOpen) return;
+  if (stop === 1 && !busy) {
+    const pastEnd = px > 0 && target >= 1 && progress > .97, beforeStart = px < 0 && target <= 0 && progress < .03;
+    if (!pastEnd && !beforeStart) { acc = 0; nudge(px / scale); return; }
+  }
+  gesture(px);
+}
+// the footer scrolls on its own when it is taller than the screen; only at its top edge does scrolling up go back
+function ownScroll(target, dy) {
+  const f = target && target.closest && target.closest('.foot');
+  if (!f || f.scrollHeight <= f.clientHeight + 1) return false;
+  return dy > 0 ? f.scrollTop + f.clientHeight < f.scrollHeight - 1 : f.scrollTop > 0;
+}
+addEventListener('wheel', e => {
+  if (ownScroll(e.target, e.deltaY)) return;
+  e.preventDefault();
+  const k = e.deltaMode === 1 ? 32 : e.deltaMode === 2 ? innerHeight : 1;
+  scrollInput(e.deltaY * k, 2600);
+}, { passive: false });
+let touchY = null;
+addEventListener('touchstart', e => { touchY = e.touches[0].clientY; }, { passive: true });
+addEventListener('touchmove', e => { if (touchY == null) return; const y = e.touches[0].clientY; if (ownScroll(e.target, touchY - y)) { touchY = y; return; } scrollInput((touchY - y) * 1.5, 1350); touchY = y; }, { passive: true });
+addEventListener('touchend', () => { touchY = null; });
+addEventListener('keydown', e => {
+  const k = e.key, down = k === 'ArrowDown' || k === 'PageDown' || k === ' ', up = k === 'ArrowUp' || k === 'PageUp';
+  if (k === 'Escape') setMenu(false);
+  if (!down && !up || popOpen) return;
+  if (k === ' ' && /^(BUTTON|A)$/i.test(e.target.tagName)) return;
+  e.preventDefault();
+  if (stop === 1 && !busy && !(down && target >= 1 && progress > .97) && !(up && target <= 0 && progress < .03)) nudge(down ? .08 : -.08);
+  else if (!e.repeat) down ? next() : prev();
+});
+
+/* =====================================================================
+   Boot
+   ===================================================================== */
+setSteps();
+let isReady = false;
+const ready = () => { if (!isReady) { isReady = true; document.body.classList.add('ready'); } };
+(still.decode ? still.decode() : once(still, 'load')).then(ready, ready);
+setTimeout(ready, 1400);
+
+// coming back from a collection (index.html#living etc.): return straight to that room
+const NEEDS = { 1: [1], 2: [3], 3: [4], 4: [6] };          // which clip holds each room's final frame
+const back = STOPS.findIndex(s => '#' + s.id === location.hash);
+if (back >= 1 && back <= 4) {
+  restoreAtHouse = back === 1;
+  loadAll(NEEDS[back]);
+  jump(back);
+  room.textContent = 'Returning to ' + STOPS[back].title.toLowerCase() + '…'; room.style.opacity = 1;
+} else loadAll();
+addEventListener('pageshow', e => { if (e.persisted) hideTip(); });
+addEventListener('hashchange', () => {
+  const k = STOPS.findIndex(s => '#' + s.id === location.hash);
+  if (k >= 1 && k <= 4 && k !== stop) { restoreAtHouse = k === 1; jump(k); }   // clips are already loading
+});
+})();
+</script>
+</body>
+</html>
