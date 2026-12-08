@@ -118,7 +118,22 @@ window.SNS = {
         enterLabel: "Enter the home",
         scrollHint: "Scroll to enter the home",
         walkLabel: "Walk to the house",
-        shopHint: "Click anything in the room we make to see the full collection",
+        shopHint: "Tap anything we make to see every collection for that spot",
+        fitsLead: "Everything we make for this spot:",
+        loading: "Loading the next room…",
+
+        // SHOP THE ROOM — tapping an object lists its collection first, then these
+        // other collections made for the same spot. Together they cover every product.
+        fits: {
+          "curtains-drapery":     ["roller-blinds", "vision-duplex-blinds", "roman-blinds", "venetian-blinds", "wooden-venetian-blinds", "honeycomb-blinds"],
+          "gypsum-ceilings":      ["stretch-fabric-ceilings", "felt-ceilings", "panel-ceilings", "skylight-shading"],
+          "glass-folding-doors":  ["glass-partitions", "polycarbonate-shutters"],
+          "woodworks":            ["fabric-wall-panels", "painting-wallpaper"],
+          "kitchen-cabinets":     ["office-cabinets", "woodworks"],
+          "civil-works":          ["outdoor-architectural-elements", "swing-sliding-gates", "wooden-decking"],
+          "wooden-decking":       ["wooden-cabanas", "civil-works"],
+          "bioclimatic-pergolas": ["retractable-pergolas", "fixed-pergolas", "soft-fold-pergolas", "sail-shades", "fixed-fabric-shades", "awnings", "outdoor-mashrabiya", "wooden-cabanas"]
+        },
 
         // Popup shown once per visit when the visitor reaches the street
         popup: {
@@ -145,7 +160,9 @@ window.SNS = {
           kitchen: { eyebrow: "Idea · Wall panelling", title: "Panelling adds texture",
                      text: "Timber panelling and joinery bring warmth and depth to a wall, and tie cabinetry into the rest of the room." },
           terrace: { eyebrow: "Idea · Outdoor shading", title: "Shade makes outdoor space liveable",
-                     text: "Pergolas and fabric shades turn a sun-exposed terrace into a comfortable place to sit, from morning to evening." }
+                     text: "Pergolas and fabric shades turn a sun-exposed terrace into a comfortable place to sit, from morning to evening." },
+          pergola: { eyebrow: "Idea · Pergolas", title: "Shade you can adjust",
+                     text: "Bioclimatic louvres rotate: open them to the breeze and winter sun, close them against summer heat and rain." }
         },
 
         // Footer at the end of the tour
@@ -239,7 +256,7 @@ window.SNS = {
             title: "The terrace",
             text: "Pergolas, sail shades and timber decking that turn sun-exposed outdoor space into somewhere to live.",
             products: ["bioclimatic-pergolas", "retractable-pergolas", "sail-shades", "wooden-decking", "outdoor-mashrabiya", "wooden-cabanas"],
-            next: "Talk to us",
+            next: "See the pergola",
             hotspots: [
               { label: "Sheer curtains", product: "curtains-drapery", points: "482,110 500,100 500,335 482,335" },
               { label: "Sheer curtains", product: "curtains-drapery", points: "660,96 688,112 688,330 660,330" },
@@ -249,6 +266,28 @@ window.SNS = {
               { label: "Lounge chair", sold: false, points: "446,288 522,288 522,336 446,336" },
               { label: "Plants", sold: false, points: "380,352 470,345 520,402 500,450 380,450" },
               { label: "Plants", sold: false, points: "590,362 800,318 800,450 560,450" }
+            ] },
+          // photo scene (assets/exteriors/bioclimatic-pergola-01.jpg, cropped to 16:9)
+          { id: "pergola", label: "Pergola", division: "exterior",
+            title: "The pergola",
+            text: "A bioclimatic pergola shades the outdoor living area. Tap the roof to compare every pergola and shade structure we build.",
+            products: ["bioclimatic-pergolas", "retractable-pergolas", "fixed-pergolas", "soft-fold-pergolas", "sail-shades", "awnings"],
+            next: "Talk to us",
+            hotspots: [
+              { label: "Louvred pergola roof", product: "bioclimatic-pergolas", points: "44,174 653,0 800,0 800,136 751,174 446,191 278,218 76,191", pin: "468,109" },
+              { label: "Glass sliding doors", product: "glass-folding-doors", points: "76,218 136,218 136,343 76,343" },
+              { label: "Glass sliding doors", product: "glass-folding-doors", points: "163,218 272,218 272,332 163,332" },
+              { label: "Glass sliding doors", product: "glass-folding-doors", points: "285,218 430,218 430,338 285,338" },
+              { label: "Glass sliding doors", product: "glass-folding-doors", points: "452,202 718,202 718,351 452,351", pin: "585,260" },
+              { label: "Stone paving", product: "civil-works", points: "0,334 141,340 300,350 452,351 718,351 800,400 800,450 0,450", pin: "300,425" },
+              { label: "Pergola columns", product: "bioclimatic-pergolas", points: "205,131 226,131 226,419 205,419" },
+              { label: "Pergola columns", product: "bioclimatic-pergolas", points: "38,174 63,174 63,362 38,362" },
+              { label: "Dining set", sold: false, points: "141,305 327,305 327,370 141,370" },
+              { label: "Plant", sold: false, points: "65,277 114,277 114,353 65,353" },
+              { label: "Planter", sold: false, points: "136,370 196,370 196,436 136,436" },
+              { label: "Sun loungers", sold: false, points: "430,316 626,316 626,419 430,419" },
+              { label: "Outdoor sofa", sold: false, points: "615,349 762,349 762,450 615,450" },
+              { label: "Plant", sold: false, points: "751,370 800,370 800,450 751,450" }
             ] },
           { id: "contact", label: "Contact",
             image: "assets/exteriors/bioclimatic-pergola-01.jpg" }

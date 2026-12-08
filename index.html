@@ -34,7 +34,11 @@
   --u:min(calc(100vw / 1440),calc(100svh / 810));
 }
 *{box-sizing:border-box}
-html,body{height:100%;margin:0;background:var(--ink);overflow:hidden;overflow:clip;overscroll-behavior:none;touch-action:none;user-select:none;-webkit-user-select:none}
+/* the page really scrolls: scroll position = place in the tour, so any speed works and scrolling back shows the same thing */
+html{background:var(--ink);scrollbar-gutter:stable;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.28) transparent}
+html.lock{overflow:hidden}
+body{margin:0;background:var(--ink);overscroll-behavior-y:none;user-select:none;-webkit-user-select:none}
+#track{pointer-events:none}
 body{color:#fff;font-family:var(--sans);-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}
 a{color:inherit;text-decoration:none}
 button{font:inherit;color:inherit}
@@ -43,9 +47,7 @@ button{font:inherit;color:inherit}
 /* ---------- camera ---------- */
 #scene{position:fixed;inset:0;overflow:hidden;transition:filter .45s var(--ease),transform .45s var(--ease)}
 #plane{position:absolute;left:0;top:0;will-change:transform}
-#plane.ease{transition:transform .9s var(--ease)}
 .layer{position:absolute;left:0;top:0;width:100%;height:100%;display:block;object-fit:fill;opacity:0;pointer-events:none;color:transparent}
-.layer.arm{opacity:.001}
 .layer.on{opacity:1}
 /* ---------- shop the room: clickable objects drawn over the photo ---------- */
 .hot{position:absolute;left:0;top:0;width:100%;height:100%;overflow:visible;visibility:hidden;pointer-events:none;z-index:1}
@@ -72,6 +74,24 @@ button{font:inherit;color:inherit}
 #hotTip small{font-weight:500;color:rgba(255,255,255,.72)}
 #hotTip i{width:7px;height:7px;border-radius:50%;background:var(--copper);flex:none}
 #hotTip svg{width:12px;height:12px;opacity:.8}
+/* tapping an object: every collection made for that spot */
+.shop{position:fixed;z-index:45;width:min(340px,calc(100vw - 24px));padding:16px 16px 12px;border-radius:20px;background:rgba(36,38,42,.94);border:1px solid var(--glass-b);backdrop-filter:blur(26px) saturate(1.15);-webkit-backdrop-filter:blur(26px) saturate(1.15);box-shadow:0 24px 60px rgba(0,0,0,.45);user-select:text;-webkit-user-select:text}
+.shop[hidden]{display:none}
+.sh-hd{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.sh-hd b{display:block;margin-top:6px;font-size:19px;font-weight:600;letter-spacing:-.02em;line-height:1.15}
+.sh-hd .p-x{position:static;flex:none;width:34px;height:34px}
+.sh-lead{margin:8px 0 10px;font-size:13px;line-height:1.45;color:rgba(255,255,255,.72)}
+.sh-list{display:grid;gap:6px;max-height:min(52vh,420px);overflow:auto;overscroll-behavior:contain}
+.sh-list .chip{min-height:48px;font-size:14px}
+.sh-list .chip small{display:block;margin-top:2px;font-size:12px;font-weight:400;color:rgba(255,255,255,.6)}
+.sh-list .chip em{margin-left:auto;padding:3px 8px;border-radius:999px;background:rgba(255,255,255,.12);font-style:normal;font-size:10px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;white-space:nowrap}
+@media (max-width:640px){ .shop{left:12px!important;right:12px;top:auto!important;bottom:12px;width:auto} }
+/* tour progress, and a note while the next stretch of film is still loading */
+.prog{position:fixed;z-index:31;left:0;top:0;height:2px;width:100%;background:rgba(255,255,255,.75);transform-origin:0 50%;transform:scaleX(0);pointer-events:none}
+.load{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:flex;align-items:center;gap:10px;padding:10px 16px;border-radius:999px;background:rgba(36,38,42,.82);border:1px solid var(--glass-b);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);font-size:13px;font-weight:600;opacity:0;transition:opacity .3s}
+.load.show{opacity:1}
+.load i{width:14px;height:14px;border-radius:50%;border:2px solid rgba(255,255,255,.3);border-top-color:#fff;animation:spin .9s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
 /* the room card can fold away so the whole room is shoppable */
 .fold{position:absolute;top:calc(14 * var(--u));right:calc(14 * var(--u));width:32px;height:32px;border-radius:50%;border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.06);cursor:pointer;display:grid;place-items:center}
 .fold svg{width:14px;height:14px;transition:transform .25s var(--ease)}
@@ -116,7 +136,6 @@ button{font:inherit;color:inherit}
 .steps button.done i{background:rgba(255,255,255,.85)}
 .steps button.on{background:rgba(255,255,255,.14);color:#fff}
 .steps button.on i{background:var(--copper);box-shadow:0 0 0 3px rgba(255,255,255,.28)}
-.steps.busy button{pointer-events:none}
 
 /* ---------- UI groups ---------- */
 #ui{position:fixed;inset:0;pointer-events:none;z-index:10}
@@ -204,12 +223,11 @@ button{font:inherit;color:inherit}
 .idea b{display:block;font-family:var(--display);font-weight:600;font-size:calc(54 * var(--u));line-height:1.02;letter-spacing:-.03em;margin-top:calc(10 * var(--u))}
 .idea p{margin:calc(12 * var(--u)) 0 0;font-size:max(13px,calc(17 * var(--u)));line-height:1.5;max-width:calc(440 * var(--u));color:rgba(255,255,255,.92)}
 
-/* the end: footer on the calm lake side of the terrace */
-#scene.end{filter:brightness(.9)}
-.fin-fade{position:absolute;inset:0;background:linear-gradient(0deg,rgba(11,24,30,.6) 0%,rgba(11,24,30,.25) 38%,rgba(11,24,30,0) 60%)}
+/* the end: the footer scrolls up over the evening pergola, like the rest of a normal page */
+#scene.end{filter:brightness(.82)}
+.fin{position:relative;z-index:12;display:flex;flex-direction:column;justify-content:flex-end;min-height:100svh;padding:calc(18 * var(--u) + max(52px,64 * var(--u)) + 40px) calc(42 * var(--u)) calc(18 * var(--u));background:linear-gradient(0deg,rgba(11,24,30,.72) 0%,rgba(11,24,30,.3) 45%,rgba(11,24,30,0) 75%)}
 /* footer: a compact, full-width bar along the bottom of the last scene */
-.foot{position:absolute;left:calc(42 * var(--u));right:calc(42 * var(--u));bottom:calc(30 * var(--u) + 44px);max-height:calc(100% - 18 * var(--u) - max(52px,64 * var(--u)) - 82px - 50px);overflow:auto;overflow-x:hidden;overscroll-behavior:contain;touch-action:pan-y;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.3) transparent;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.45fr);align-items:start;padding:calc(28 * var(--u)) calc(36 * var(--u)) 0;border-radius:calc(24 * var(--u));background:var(--glass);border:1px solid var(--glass-b);backdrop-filter:blur(26px) saturate(1.15);-webkit-backdrop-filter:blur(26px) saturate(1.15);box-shadow:0 calc(30 * var(--u)) calc(80 * var(--u)) rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.08);opacity:0;visibility:hidden;transform:translateY(calc(24 * var(--u)));transition:opacity .5s var(--ease),transform .6s var(--ease),visibility 0s .6s}
-#finG.show .foot{opacity:1;visibility:visible;transform:none;pointer-events:auto;transition:opacity .5s var(--ease),transform .6s var(--ease)}
+.foot{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.45fr);align-items:start;padding:calc(28 * var(--u)) calc(36 * var(--u)) 0;border-radius:calc(24 * var(--u));background:var(--glass);border:1px solid var(--glass-b);backdrop-filter:blur(26px) saturate(1.15);-webkit-backdrop-filter:blur(26px) saturate(1.15);box-shadow:0 calc(30 * var(--u)) calc(80 * var(--u)) rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.08);user-select:text;-webkit-user-select:text}
 .ft-lead{padding-right:calc(40 * var(--u));padding-bottom:calc(24 * var(--u))}
 .ft-title{font-family:var(--display);font-weight:600;font-size:max(26px,calc(38 * var(--u)));line-height:1.06;letter-spacing:-.03em;margin:calc(10 * var(--u)) 0 0}
 .ft-text{font-size:max(13px,calc(14 * var(--u)));line-height:1.55;color:rgba(255,255,255,.78);margin:calc(10 * var(--u)) 0 0;max-width:44ch}
@@ -240,9 +258,7 @@ button{font:inherit;color:inherit}
 .ft-mark img{width:26px;height:26px;border-radius:50%;object-fit:cover;opacity:.9}
 .ft-bot nav{display:flex;gap:16px}
 .ft-bot a:hover{color:#fff}
-.again-wrap{position:absolute;left:0;right:0;bottom:calc(18 * var(--u));display:flex;justify-content:center;pointer-events:none;opacity:0;transform:translateY(calc(12 * var(--u)));transition:opacity .5s var(--ease) .15s,transform .6s var(--ease) .15s}
-#finG.show .again-wrap{opacity:1;transform:none}
-#finG.show .again{pointer-events:auto}
+.again-wrap{display:flex;justify-content:center;margin-top:14px}
 .again{display:inline-flex;align-items:center;gap:8px;background:var(--glass);backdrop-filter:blur(26px) saturate(1.15);-webkit-backdrop-filter:blur(26px) saturate(1.15);border:1px solid var(--glass-b);border-radius:999px;cursor:pointer;min-height:44px;padding:0 22px;font-size:11px;font-weight:600;letter-spacing:.2em;text-transform:uppercase;color:rgba(255,255,255,.85);transition:background .2s,border-color .2s}
 .again svg{width:14px;height:14px}
 .again:hover{color:#fff;background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.4)}
@@ -291,9 +307,8 @@ button{font:inherit;color:inherit}
   .intro .divs .k{display:none}
   .idea{left:calc(22 * var(--u));right:calc(22 * var(--u));bottom:calc(84 * var(--u));max-width:none}
   .idea b{font-size:calc(40 * var(--u))}
-  .fin-fade{background:linear-gradient(0deg,rgba(11,24,30,.7) 0%,rgba(11,24,30,.35) 55%,rgba(11,24,30,0) 80%)}
-  .again-wrap{bottom:calc(64 * var(--u))}
-  .foot{left:calc(12 * var(--u));right:calc(12 * var(--u));bottom:calc(72 * var(--u) + 44px);max-height:calc(100svh - 210px);grid-template-columns:1fr;padding:20px 18px 0}
+  .fin{padding:90px calc(12 * var(--u)) calc(16 * var(--u) + 58px);background:linear-gradient(0deg,rgba(11,24,30,.8) 0%,rgba(11,24,30,.4) 60%,rgba(11,24,30,0) 90%)}
+  .foot{grid-template-columns:1fr;padding:20px 18px 0}
   .ft-lead{padding:0 0 16px}
   .ft-cols,.ft-cols:has(> div:nth-child(3)){grid-template-columns:1fr;gap:12px;padding:14px 0 12px;border-left:0;border-top:1px solid rgba(255,255,255,.12)}
   .ft-bot{margin:0 -18px;padding:8px 18px}
@@ -330,8 +345,8 @@ button{font:inherit;color:inherit}
   .i-text,.intro .divs .k{display:none}
   .idea b{font-size:calc(40 * var(--u))}
   .idea p{display:none}
-  .again-wrap{bottom:8px}
-  .foot{left:12px;right:12px;bottom:60px;max-height:calc(100svh - 72px);padding:14px 18px 0}
+  .fin{padding:70px 12px 8px}
+  .foot{padding:14px 18px 0}
   .ft-bot{margin:0 -18px;padding:6px 18px}
   .ft-title{font-size:24px}
   .ft-text{display:none}
@@ -353,20 +368,17 @@ button{font:inherit;color:inherit}
               https://images.higgs.ai/?default=1&amp;output=webp&amp;url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261127_015233_a0d28499-9e9e-495f-9035-7174d2d8a20a.png&amp;w=2560&amp;q=90 2560w,
               https://images.higgs.ai/?default=1&amp;output=webp&amp;url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261127_015233_a0d28499-9e9e-495f-9035-7174d2d8a20a.png&amp;w=2688&amp;q=92 2688w"
       src="https://images.higgs.ai/?default=1&amp;output=webp&amp;url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261127_015233_a0d28499-9e9e-495f-9035-7174d2d8a20a.png&amp;w=1920&amp;q=88">
-    <canvas id="street" class="layer"></canvas>
-    <video class="layer v" muted playsinline preload="none" disablepictureinpicture></video>
-    <video class="layer v" muted playsinline preload="none" disablepictureinpicture></video>
-    <video class="layer v" muted playsinline preload="none" disablepictureinpicture></video>
-    <video class="layer v" muted playsinline preload="none" disablepictureinpicture></video>
-    <video class="layer v" muted playsinline preload="none" disablepictureinpicture></video>
-    <video class="layer v" muted playsinline preload="none" disablepictureinpicture></video>
-    <video class="layer v" muted playsinline preload="none" disablepictureinpicture></video>
+    <canvas id="film" class="layer"></canvas>
     <svg class="hot" id="hot" viewBox="0 0 800 450" preserveAspectRatio="none" aria-label="Shop this room"></svg>
     <div class="pins" id="pins" aria-hidden="true"></div>
   </div>
 </div>
 <div id="hotTip" role="status" aria-live="polite"></div>
+<div class="shop" id="shop" role="dialog" aria-labelledby="shopT" tabindex="-1" hidden></div>
 <div id="shade"></div>
+<div class="prog" id="prog" aria-hidden="true"></div>
+<!-- gives the page its scroll length: each part of the tour owns a stretch of it -->
+<div id="track" aria-hidden="true"></div>
 
 <header class="hdr" id="hdr">
   <a class="brand" href="index.html" aria-label="Shades N Shadows, home"><img id="logoSm" alt=""><span><b id="bName"></b><small id="bTag"></small></span></a>
@@ -403,20 +415,21 @@ button{font:inherit;color:inherit}
     <div class="bwrap" id="walkWrap"><button class="btn pe" id="walkBtn" type="button"><span id="walkLbl"></span><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8h10M8.5 3.5 13 8l-4.5 4.5"/></svg></button></div>
   </div>
 
-  <!-- 1–4 · one card per space -->
+  <!-- one card per space -->
   <div class="card glass" id="stopCard" role="region" aria-live="polite"></div>
   <div class="room" id="room"></div>
 
   <!-- design notes shown while the camera travels between rooms -->
   <div class="idea" id="idea" aria-live="polite"></div>
 
-  <!-- 5 · the end: footer over the calm (lake) side of the terrace -->
-  <div class="grp" id="finG">
-    <div class="fin-fade"></div>
-    <footer class="foot" id="foot" aria-label="Shades N Shadows"></footer>
-    <div class="again-wrap"><button class="again" id="again" type="button"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 8a5.5 5.5 0 1 0 1.7-4"/><path d="M2.5 2.5v3h3"/></svg>Start the tour again</button></div>
-  </div>
+  <div class="load" id="load" role="status" aria-live="polite"></div>
 </div>
+
+<!-- the end: the footer scrolls up over the last scene -->
+<section class="fin">
+  <footer class="foot" id="foot" aria-label="Shades N Shadows"></footer>
+  <div class="again-wrap"><button class="again" id="again" type="button"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 8a5.5 5.5 0 1 0 1.7-4"/><path d="M2.5 2.5v3h3"/></svg>Start the tour again</button></div>
+</section>
 
 <!-- popup: once per visit, when the visitor reaches the street -->
 <div class="pop" id="pop" hidden>
@@ -438,7 +451,6 @@ const ICON = {
 };const DOWN = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3v10M3.5 8.5 8 13l4.5-4.5"/></svg>';
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const sleep = ms => new Promise(r => setTimeout(r, ms));
-const raf = () => new Promise(r => requestAnimationFrame(r));
 const once = (el, ev) => new Promise(r => el.addEventListener(ev, r, { once: true }));
 const product = id => S.products.find(p => p.id === id);
 const division = id => S.divisions.find(d => d.id === id);
@@ -529,19 +541,45 @@ menuBtn.addEventListener('click', () => setMenu(!document.body.classList.contain
    Camera plane: a 16:9 box that always covers the screen
    ===================================================================== */
 const BASE = 'https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/';
+// Every clip is played by scrolling. `cut` skips frames where the AI footage morphs
+// (a tree fades into the doorway; the hall lamp smears and the sofas reshape): the
+// camera dissolves straight across that stretch instead.
 const CLIPS = [
-  'hf_20261127_015442_3d710d97-7388-4ae9-9a95-cc9f099b5d81.mp4', // 1 dive from the air to the street
-  'hf_20261127_015919_87269a3f-4b22-4b74-9e8c-dddf529cb804.mp4', // 2 along the street (scrubbed by scroll)
-  'hf_20261127_020218_319a79ea-39d5-4619-8b31-8c5553b59359.mp4', // 3 up the path, door opens
-  'hf_20261127_043346_fbb4bce0-f168-4c0f-9c93-b047061c52ff.mp4', // 4 into the living room
-  'hf_20261127_043629_834a27b9-5a57-469e-a386-288ee61f33f5.mp4', // 5 to the kitchen
-  'hf_20261127_043923_76713476-71d3-43e2-8d21-e4febe7cd0a2.mp4', // 6 out to the terrace
-  'hf_20261127_021542_785aead1-23da-4d25-84df-a9660b41a691.mp4'  // 7 turn back to the house
+  { file: 'hf_20261127_015442_3d710d97-7388-4ae9-9a95-cc9f099b5d81.mp4' },                 // 0 dive from the air to the street
+  { file: 'hf_20261127_015919_87269a3f-4b22-4b74-9e8c-dddf529cb804.mp4' },                 // 1 along the street
+  { file: 'hf_20261127_020218_319a79ea-39d5-4619-8b31-8c5553b59359.mp4', cut: [45, 84] },  // 2 up the path, door opens
+  { file: 'hf_20261127_043346_fbb4bce0-f168-4c0f-9c93-b047061c52ff.mp4', cut: [71, 97] },  // 3 into the living room
+  { file: 'hf_20261127_043629_834a27b9-5a57-469e-a386-288ee61f33f5.mp4' },                 // 4 to the kitchen
+  { file: 'hf_20261127_043923_76713476-71d3-43e2-8d21-e4febe7cd0a2.mp4' },                 // 5 out to the terrace
+  { file: 'hf_20261127_021542_785aead1-23da-4d25-84df-a9660b41a691.mp4' }                  // 6 turn back to the house
 ];
-const plane = $('#plane'), still = $('#still'), canvas = $('#street');
-const vids = [...document.querySelectorAll('video.v')];
-const layers = [still, canvas, ...vids];
-vids.forEach(v => { v.muted = true; v.playsInline = true; });
+// photo scenes after the house; `y` = where the 16:9 crop sits in a taller photo (0 top, 1 bottom)
+const PHOTOS = {
+  pergola: { src: 'assets/exteriors/bioclimatic-pergola-01.jpg', y: .53 },
+  dusk:    { src: 'assets/exteriors/pergola-fixed.jpg', y: .35 }
+};
+// The tour, top to bottom. `len` is scroll distance in screen heights. A `stop` holds
+// the camera still on a room (its card and clickable objects show there).
+const SEG = [
+  { stop: 0, len: .45 },
+  { clip: 0, len: 1.3 },
+  { clip: 1, len: 2.2, street: true },
+  { stop: 1, len: .9 },
+  { clip: 2, len: 1.5, idea: 'path' },
+  { clip: 3, len: 1.5, idea: 'living' },
+  { stop: 2, len: .9 },
+  { clip: 4, len: 1.4, idea: 'kitchen' },
+  { stop: 3, len: .9 },
+  { clip: 5, len: 1.4, idea: 'terrace' },
+  { clip: 6, len: 1.3, idea: 'terrace' },
+  { stop: 4, len: .9 },
+  { photo: 'pergola', len: 1.1, idea: 'pergola' },
+  { stop: 5, len: .9 },
+  { photo: 'dusk', len: .9 }
+];
+const END_SEG = SEG.length - 1;
+const plane = $('#plane'), still = $('#still'), canvas = $('#film'), track = $('#track');
+const layers = [still, canvas];
 
 let focus = .56;
 const isPortrait = () => innerWidth / innerHeight < 1;
@@ -553,24 +591,14 @@ function layout() {
   plane.style.width = w + 'px'; plane.style.height = h + 'px';
   plane.style.transform = `translate3d(${(vw - w) * f}px,${(vh - h) / 2}px,0)`;
 }
-function setFocus(f, animate) {
-  if (animate && !reduced) { plane.classList.add('ease'); clearTimeout(setFocus.t); setFocus.t = setTimeout(() => plane.classList.remove('ease'), 950); }
-  else plane.classList.remove('ease');
-  focus = f; layout();
-}
-addEventListener('resize', () => { plane.classList.remove('ease'); layout(); });
+function setFocus(f) { focus = f; layout(); }
 layout();
-function showLayer(el) {
-  for (const l of layers) if (l !== el) l.classList.remove('on', 'arm');
-  el.classList.remove('arm'); el.classList.add('on');
-}
+function showLayer(el) { for (const l of layers) l.classList.toggle('on', l === el); }
 const show = (el, on) => el.classList.toggle('show', !!on);
 
 /* =====================================================================
-   Clip loading: one after another, fully into memory
+   Clip loading: one after another, each decoded once into still frames
    ===================================================================== */
-const clipReady = [], clipResolve = [];
-for (let i = 0; i < 7; i++) clipReady[i] = new Promise(r => clipResolve[i] = r);
 // clips are kept in the browser cache, so coming back from a collection is instant
 const clipCache = ('caches' in window) ? caches.open('sns-clips-v1').catch(() => null) : Promise.resolve(null);
 async function fetchRetry(url) {
@@ -584,68 +612,17 @@ async function fetchRetry(url) {
     } catch (e) { if (a >= 3) throw e; await sleep(700 * (a + 1)); }
   }
 }
-// clips load one at a time; `first` lists the ones the current room needs, the rest follow in order
-async function loadAll(first = []) {
-  const order = [...new Set([...first, 0, 1, 2, 3, 4, 5, 6])];
-  for (const i of order) {
-    try {
-      const blob = await fetchRetry(BASE + CLIPS[i]);
-      if (i === 1) { decodeStreet(blob).then(() => clipResolve[1]()); continue; }
-      const v = vids[i]; v.preload = 'auto';
-      const ld = once(v, 'loadeddata'); v.src = URL.createObjectURL(blob); v.load(); await ld;
-      clipResolve[i]();
-    } catch (e) { console.error('clip', i + 1, 'failed', e); }
-  }
-}
-
-/* play a clip; it becomes visible on its first frame (identical to the frame before) */
-async function playClip(i, rate) {
-  await clipReady[i];
-  const v = vids[i];
-  v.pause();
-  if (v.currentTime !== 0) { const sk = once(v, 'seeked'); v.currentTime = 0; await sk; }
-  if (reduced) { await seekEnd(i); return; }
-  return new Promise(resolve => {
-    let shown = false, done = false, lastT = -1, stallAt = 0;
-    const reveal = () => { if (!shown) { shown = true; showLayer(v); } };
-    v.classList.add('arm');
-    if (v.requestVideoFrameCallback) v.requestVideoFrameCallback(() => reveal());
-    else v.addEventListener('playing', () => requestAnimationFrame(() => requestAnimationFrame(reveal)), { once: true });
-    v.addEventListener('playing', () => setTimeout(reveal, 250), { once: true });
-    const finish = () => { if (done) return; done = true; reveal(); v.pause(); resolve(); };
-    v.addEventListener('ended', finish, { once: true });
-    v.defaultPlaybackRate = rate; v.playbackRate = rate;
-    v.play().catch(() => {});
-    (function watch() {
-      if (done) return;
-      const d = v.duration || 0;
-      if (v.ended) return finish();
-      const nearEnd = d && v.currentTime >= d - .06;
-      if (v.currentTime !== lastT) { lastT = v.currentTime; stallAt = performance.now(); }
-      else if (nearEnd && performance.now() - stallAt > 300) return finish();
-      if (v.paused && !v.ended) { if (nearEnd) return finish(); v.playbackRate = rate; v.play().catch(() => {}); }
-      requestAnimationFrame(watch);
-    })();
-  });
-}
-/* jump straight to a clip's last frame (used when going back or skipping) */
-async function seekEnd(i) {
-  await clipReady[i];
-  const v = vids[i]; v.pause();
-  // land inside the last frame; seeking to exactly `duration` can show the wrong frame
-  const endT = Math.max(0, v.duration - .5 / 24);
-  if (Math.abs(v.currentTime - endT) > .03) { const sk = once(v, 'seeked'); v.currentTime = endT; await sk; }
-  await raf(); await raf();
-  showLayer(v);
-}
-
-/* =====================================================================
-   Street: clip 2 decoded once into frames, then scrubbed by scroll
-   ===================================================================== */
-let N = 121;
-const frames = [], bmps = new Map(), bmpLoading = new Set();
+const N = CLIPS.map(() => 121);                 // frames per clip (exact count known once parsed)
+const frames = CLIPS.map(() => []);             // JPEG blob per frame
+const bmps = new Map(), bmpLoading = new Set(); // decoded frames near the camera, key = clip * 1000 + frame
 const ctx = canvas.getContext('2d');
-let CW = 1600, CH = 904, needDraw = true, BMP_CAP = 36;
+let CW = 1600, CH = 904, BMP_CAP = 24, needDraw = true;
+{ // size the frames to the screen: the plane's real pixel width
+  const need = Math.max(innerWidth, innerHeight * 16 / 9) * Math.min(devicePixelRatio || 1, 2);
+  CW = need > 1700 ? 1600 : need > 1100 ? 1280 : 960; CH = Math.round(CW * 9 / 16);
+  BMP_CAP = CW >= 1600 ? 20 : 32;
+  canvas.width = CW; canvas.height = CH;
+}
 
 function parseMP4(buf) {
   const dv = new DataView(buf), u8 = new Uint8Array(buf);
@@ -690,92 +667,177 @@ function parseMP4(buf) {
   }
   throw new Error('no video track');
 }
-function frameDone(i, blob) { frames[i] = blob; needDraw = true; }
-async function decodeWebCodecs(blob) {
+// each decode attempt of a clip gets a token, so a failed attempt's late frames are ignored
+const attempt = CLIPS.map(() => 0);
+function frameDone(c, i, blob, tok) { if (tok === attempt[c]) { frames[c][i] = blob; needDraw = true; } }
+async function decodeWebCodecs(c, blob, tok) {
   if (!('VideoDecoder' in window) || !('EncodedVideoChunk' in window)) throw new Error('no WebCodecs');
   const t = parseMP4(await blob.arrayBuffer());
   const cfg = { codec: t.codec, description: t.desc, codedWidth: t.width, codedHeight: t.height };
   if (!(await VideoDecoder.isConfigSupported(cfg)).supported) throw new Error('codec not supported');
-  N = t.samples.length;
+  N[c] = t.samples.length;
   const idxOf = new Map(t.samples.map(s => s.ts).sort((a, b) => a - b).map((ts, i) => [ts, i]));
   const work = document.createElement('canvas'); work.width = CW; work.height = CH; const wx = work.getContext('2d');
   const pend = []; let err = null;
   const dec = new VideoDecoder({
     output: fr => { const i = idxOf.get(fr.timestamp); wx.drawImage(fr, 0, 0, CW, CH); fr.close(); if (i == null) return;
-      pend.push(new Promise(r => work.toBlob(b => { frameDone(i, b); r(); }, 'image/jpeg', .9))); },
+      pend.push(new Promise(r => work.toBlob(b => { frameDone(c, i, b, tok); r(); }, 'image/jpeg', .85))); },
     error: e => { err = e; }
   });
   dec.configure(cfg);
   for (const s of t.samples) {
     if (err) break;
     dec.decode(new EncodedVideoChunk({ type: s.key ? 'key' : 'delta', timestamp: s.ts, duration: s.dur, data: t.u8.subarray(s.off, s.off + s.size) }));
-    if (dec.decodeQueueSize > 24) await new Promise(r => dec.addEventListener('dequeue', r, { once: true }));
+    if (dec.decodeQueueSize > 24) await Promise.race([once(dec, 'dequeue'), sleep(50)]);
   }
   await dec.flush(); await Promise.all(pend); try { dec.close(); } catch (e) {}
   if (err) throw err;
-  for (let i = 0; i < N; i++) if (!frames[i]) throw new Error('missing frame ' + i);
+  for (let i = 0; i < N[c]; i++) if (!frames[c][i]) throw new Error('missing frame ' + i);
 }
-async function decodeBySeeking(blob) {
+async function decodeBySeeking(c, blob, tok) {
   const v = document.createElement('video'); v.muted = true; v.playsInline = true; v.preload = 'auto';
   const ld = once(v, 'loadeddata'); v.src = URL.createObjectURL(blob); await ld;
-  N = Math.max(2, Math.round(v.duration * 24));
+  N[c] = Math.max(2, Math.round(v.duration * 24));
   const work = document.createElement('canvas'); work.width = CW; work.height = CH; const wx = work.getContext('2d');
-  for (let i = 0; i < N; i++) {
+  for (let i = 0; i < N[c]; i++) {
     const sk = once(v, 'seeked'); v.currentTime = Math.min((i + .5) / 24, v.duration - .001); await sk;
     wx.drawImage(v, 0, 0, CW, CH);
-    frameDone(i, await new Promise(r => work.toBlob(r, 'image/jpeg', .9)));
+    frameDone(c, i, await new Promise(r => work.toBlob(r, 'image/jpeg', .85)), tok);
+  }
+  URL.revokeObjectURL(v.src);
+}
+async function decodeClip(c, blob) {
+  try { await decodeWebCodecs(c, blob, ++attempt[c]); }
+  catch (e) {
+    console.warn('WebCodecs failed for clip', c + 1, '- decoding by seeking:', e);
+    frames[c] = []; for (const k of [...bmps.keys()]) if (Math.floor(k / 1000) === c) { bmps.get(k).close(); bmps.delete(k); }
+    await decodeBySeeking(c, blob, ++attempt[c]);
   }
 }
-async function decodeStreet(blob) {
-  // size the frames to the screen: the plane's real pixel width, capped at the clip's native 1912
-  const need = Math.max(innerWidth, innerHeight * 16 / 9) * Math.min(devicePixelRatio || 1, 2);
-  CW = need > 1700 ? 1912 : need > 1100 ? 1600 : 1024; CH = Math.round(CW * 1080 / 1912);
-  BMP_CAP = CW > 1600 ? 24 : 36;
-  canvas.width = CW; canvas.height = CH;
-  try { await decodeWebCodecs(blob); }
-  catch (e) { console.warn('WebCodecs failed, decoding by seeking:', e); frames.length = 0; await decodeBySeeking(blob); }
+// clips load one at a time (the next one downloads while this one decodes); `first` jumps the queue
+async function loadAll(first = []) {
+  const order = [...new Set([...first, ...CLIPS.keys()])];
+  const get = c => { const p = fetchRetry(BASE + CLIPS[c].file); p.catch(() => {}); return p; };
+  let next = get(order[0]);
+  for (let k = 0; k < order.length; k++) {
+    const c = order[k], blob = await next.catch(e => { console.error('clip', c + 1, 'failed', e); return null; });
+    if (k + 1 < order.length) next = get(order[k + 1]);
+    if (blob) await decodeClip(c, blob).catch(e => console.error('clip', c + 1, 'failed', e));
+  }
 }
-function want(i) {
-  if (i < 0 || i >= N || !frames[i] || bmps.has(i) || bmpLoading.has(i)) return;
-  bmpLoading.add(i);
-  createImageBitmap(frames[i]).then(b => {
-    bmpLoading.delete(i); bmps.set(i, b); needDraw = true;
-    while (bmps.size > BMP_CAP) { const cur = progress * (N - 1); let far = -1, fd = -1;
-      for (const k of bmps.keys()) { const d = Math.abs(k - cur); if (d > fd) { fd = d; far = k; } }
+const photos = {};
+for (const [k, p] of Object.entries(PHOTOS)) { const im = new Image(); im.decoding = 'async'; im.onload = () => { needDraw = true; }; im.src = p.src; photos[k] = im; }
+
+/* =====================================================================
+   The film: scroll position → which frame(s) to show
+   A view is [A, zoomA, B, zoomB, mix]: frame A, with B laid over it at
+   opacity `mix`. Frames are numbers (clip * 1000 + frame) or photo names.
+   ===================================================================== */
+const DISSOLVE = 12;   // how many frames' worth of scrolling a skipped stretch takes to dissolve
+const ease = t => 1 - (1 - t) * (1 - t);
+const key = (c, i) => c * 1000 + i;
+function clipView(c, u) {
+  const n = N[c], cut = CLIPS[c].cut, a = cut ? cut[0] : n - 1, b = cut ? cut[1] : n - 1;
+  const V = cut ? a + DISSOLVE + (n - 1 - b) : n - 1;
+  const v = Math.min(V, Math.max(0, u * V));
+  if (v <= a) { const f = Math.floor(v); return [key(c, f), 1, key(c, Math.min(f + 1, a)), 1, v - f]; }
+  if (v < a + DISSOLVE) return [key(c, a), 1, key(c, b), 1, (v - a) / DISSOLVE];
+  const w = b + v - a - DISSOLVE, f = Math.min(n - 1, Math.floor(w));
+  return [key(c, f), 1, key(c, Math.min(f + 1, n - 1)), 1, w - f];
+}
+function view(i, u) {
+  const s = SEG[i];
+  let v;
+  if (s.clip != null) v = clipView(s.clip, u);
+  else if (s.photo) {
+    const p = view(i - 1, 1);                    // dissolve in from where the camera was, then settle
+    v = [p[0], p[1], s.photo, 1 + .12 * (1 - ease(u)), Math.min(1, u / .45)];
+  }
+  else v = i === 0 ? clipView(0, 0) : view(i - 1, 1);   // a stop holds the last frame before it
+  return v[4] >= .999 ? [v[2], v[3], v[2], v[3], 0] : v;
+}
+function want(k) {
+  if (typeof k !== 'number' || bmps.has(k) || bmpLoading.has(k)) return;
+  const c = Math.floor(k / 1000), i = k % 1000, blob = frames[c] && frames[c][i];
+  if (!blob) return;
+  bmpLoading.add(k);
+  const tok = attempt[c];
+  createImageBitmap(blob).then(b => {
+    bmpLoading.delete(k);
+    if (tok !== attempt[c]) { b.close(); return; }       // made from a failed decode attempt
+    bmps.set(k, b); needDraw = true;
+    while (bmps.size > BMP_CAP) { let far = -1, fd = -1;
+      for (const j of bmps.keys()) { const d = Math.min(Math.abs(j - wantKey), Math.abs(j - wantB)); if (d > fd) { fd = d; far = j; } }
       bmps.get(far).close(); bmps.delete(far); }
-  }).catch(() => bmpLoading.delete(i));
+  }).catch(() => bmpLoading.delete(k));
 }
-function drawStreet() {
-  const f = Math.min(N - 1, Math.max(0, progress * (N - 1))), a = Math.floor(f), t = f - a;
-  for (let k = a - 2; k <= a + 3; k++) want(k);
-  const A = bmps.get(a); if (!A) return false;
-  ctx.imageSmoothingQuality = 'high'; ctx.globalAlpha = 1; ctx.drawImage(A, 0, 0, CW, CH);
-  if (t > .001) { const B = bmps.get(a + 1); if (B) { ctx.globalAlpha = t; ctx.drawImage(B, 0, 0, CW, CH); ctx.globalAlpha = 1; } else return false; }
+function imgOf(k) {
+  if (typeof k === 'string') { const im = photos[k]; return im.complete && im.naturalWidth ? im : null; }
+  want(k); return bmps.get(k) || null;
+}
+function put(img, k, z) {
+  let sx = 0, sy = 0, sw = img.width, sh = img.height;
+  if (typeof k === 'string') {                    // photo: crop to 16:9
+    if (sw / sh < 16 / 9) { sh = sw * 9 / 16; sy = (img.height - sh) * PHOTOS[k].y; }
+    else { sw = sh * 16 / 9; sx = (img.width - sw) / 2; }
+  }
+  if (z > 1) { const w = sw / z, h = sh / z; sx += (sw - w) / 2; sy += (sh - h) / 2; sw = w; sh = h; }
+  ctx.drawImage(img, sx, sy, sw, sh, 0, 0, CW, CH);
+}
+// the frames on screen now (A, and B dissolving over it): frames far from both are freed first
+let wantKey = 0, wantB = 0, painted = false, lastPaint = '';
+function paint(v) {
+  const [A, zA, B, zB, m] = v, sig = v.join('|');
+  wantB = typeof B === 'number' ? B : typeof A === 'number' ? A : wantB;
+  if (typeof A === 'number') { wantKey = A; for (let d = -2; d <= 3; d++) { const i = A % 1000 + d; if (i >= 0 && i < N[Math.floor(A / 1000)]) want(A + d); } }
+  if (sig === lastPaint && !needDraw) return true;
+  const a = imgOf(A), b = m > .001 ? imgOf(B) : null;
+  if (!a || (m > .001 && !b)) return false;
+  ctx.imageSmoothingQuality = 'high'; ctx.globalAlpha = 1; put(a, A, zA);
+  if (b) { ctx.globalAlpha = m; put(b, B, zB); ctx.globalAlpha = 1; }
+  lastPaint = sig; painted = true; needDraw = false;
   return true;
 }
-async function streetFrameAt(p) { await clipReady[1]; progress = target = p; while (!drawStreet()) await raf(); needDraw = false; }
+
+/* =====================================================================
+   Scroll track: each part of the tour owns a stretch of the page
+   ===================================================================== */
+let U = 0, total = 0, layoutW = 0, layoutH = 0;
+const segStart = [];
+function layoutTrack() {
+  const old = total, was = scrollY;
+  U = Math.max(innerHeight, 560); layoutW = innerWidth; layoutH = innerHeight;
+  total = 0;
+  SEG.forEach((s, i) => { segStart[i] = total; total += Math.round(s.len * U); });
+  track.style.height = (total + innerHeight) + 'px';
+  // keep the same place in the tour (past the end, the same distance into the footer)
+  if (old) scrollTo(0, was > old ? total + was - old : Math.round(was / old * total));
+}
+const segAt = y => { let i = 0; while (i < END_SEG && segStart[i + 1] <= y) i++; return i; };
+const segLen = i => (i < END_SEG ? segStart[i + 1] : total) - segStart[i];
+const maxScroll = () => document.documentElement.scrollHeight - innerHeight;
+// where each stop sits: the middle of its hold; the last stop (contact) is the very bottom
+function stopY(k) {
+  if (k === STOPS.length - 1) return maxScroll();
+  const i = SEG.findIndex(s => s.stop === k);
+  return k === 0 ? 0 : segStart[i] + Math.round(segLen(i) / 2);
+}
+function goTo(k, instant) { scrollTo({ top: stopY(k), behavior: instant || reduced ? 'auto' : 'smooth' }); }
 
 /* =====================================================================
    The journey: stops 0 Arrival · 1 Approach · 2 Living · 3 Kitchen ·
-   4 Terrace · 5 Contact
+   4 Terrace · 5 Pergola · 6 Contact
    ===================================================================== */
-const FOCUS = [.56, null, .16, .63, .5, .5];      // which part of the photo stays in view on portrait screens
-let stop = 0, busy = false, progress = 0, target = 0, auto = null;
-const heroG = $('#heroG'), streetG = $('#streetG'), finG = $('#finG'), card = $('#stopCard'), room = $('#room'), steps = $('#steps');
-
-function setSteps() {
+const FOCUS = [.56, .5, .16, .63, .5, .55, .5];      // which part of the photo stays in view on portrait screens
+const heroG = $('#heroG'), streetG = $('#streetG'), card = $('#stopCard'), room = $('#room'), steps = $('#steps'), loadEl = $('#load'), prog = $('#prog');
+let step = -1;
+function setSteps(k) {
+  if (k === step) return; step = k;
   steps.querySelectorAll('button').forEach((b, i) => {
-    b.classList.toggle('on', i === stop); b.classList.toggle('done', i < stop);
-    b.setAttribute('aria-current', i === stop ? 'step' : 'false');
+    b.classList.toggle('on', i === k); b.classList.toggle('done', i < k);
+    b.setAttribute('aria-current', i === k ? 'step' : 'false');
   });
-  steps.classList.toggle('busy', busy);
 }
-function setBusy(b) {
-  busy = b; setSteps();
-  // moving on: forget the remembered room (it is set again when a collection is opened)
-  if (b && location.hash) history.replaceState(null, '', location.href.split('#')[0]);
-}
-let restoreAtHouse = false;
 
 function chipHTML(id) {
   const p = product(id); if (!p) return '';
@@ -789,6 +851,7 @@ function showCard(k) {
   cardFor = k;
   const s = STOPS[k], d = division(s.division);
   const fill = () => {
+    if (cardFor !== k) return;
     const mini = card.classList.contains('mini');
     card.innerHTML = `
       ${s.hotspots ? `<button class="fold" type="button" data-fold aria-expanded="${!mini}" aria-label="${mini ? 'Show' : 'Hide'} room details">${FOLD}</button>` : ''}
@@ -798,17 +861,16 @@ function showCard(k) {
       ${s.hotspots ? `<div class="shop-hint"><i></i>${esc(T.shopHint || 'Tap anything in the room to shop it')}</div>` : ''}
       <div class="c-hr" style="margin-bottom:calc(14 * var(--u))"></div>
       <div class="chips">${s.products.map(chipHTML).join('')}</div>
-      <button class="btn" type="button" data-next>${esc(s.next)} ${k === 4 ? ARROW : DOWN}</button>`;
+      <button class="btn" type="button" data-next>${esc(s.next)} ${k === STOPS.length - 2 ? ARROW : DOWN}</button>`;
     show(card, true);
   };
   if (card.classList.contains('show')) { show(card, false); setTimeout(fill, 260); } else fill();
   room.textContent = s.title;
   room.style.opacity = 1;
-  if (k !== 1) setHot(k);            // the approach turns on in tick(), once the camera has fully stopped
 }
-function hideCard() { cardFor = -1; show(card, false); room.style.opacity = 0; setHot(-1); }
+function hideCard() { cardFor = -1; show(card, false); room.style.opacity = 0; }
 card.addEventListener('click', e => {
-  if (e.target.closest('[data-next]')) next();
+  if (e.target.closest('[data-next]') && cardFor >= 0) goTo(cardFor + 1);
   if (e.target.closest('.chip')) rememberRoom();
   const f = e.target.closest('[data-fold]');
   if (f) { const mini = card.classList.toggle('mini'); f.setAttribute('aria-expanded', !mini); f.setAttribute('aria-label', mini ? 'Show room details' : 'Hide room details'); placePinsSoon(60); }
@@ -818,9 +880,10 @@ card.addEventListener('click', e => {
    Shop the room — every object we sell is a clickable shape over the
    photo (shapes live in content.js → tour.stops[].hotspots, on an
    800×450 grid). Shapes sit inside the camera plane, so they move and
-   scale with it on every screen size, zoom level and crop.
+   scale with it on every screen size, zoom level and crop. Tapping one
+   lists every collection made for that spot (content.js → tour.fits).
    ===================================================================== */
-const hot = $('#hot'), pins = $('#pins'), tip = $('#hotTip');
+const hot = $('#hot'), pins = $('#pins'), tip = $('#hotTip'), shop = $('#shop');
 const SVGNS = 'http://www.w3.org/2000/svg';
 let hotFor = -1, inert = [];
 function inPoly(x, y, pts) {
@@ -840,6 +903,14 @@ function isInert(cx, cy) {
 }
 if (/[?&]hot=debug/.test(location.search)) hot.classList.add('debug');
 const collectionLink = (id, stopId) => `pages.html#/product/${id}?from=${stopId}`;
+// the collection shown in the room first, then everything else made for that spot
+const fitsFor = id => [id, ...((T.fits && T.fits[id]) || [])].filter((x, i, a) => product(x) && a.indexOf(x) === i);
+{ // every product should be shoppable somewhere in the tour
+  const seen = new Set();
+  STOPS.forEach(s => (s.hotspots || []).forEach(h => h.product && fitsFor(h.product).forEach(id => seen.add(id))));
+  const missing = S.products.filter(p => !seen.has(p.id)).map(p => p.id);
+  if (missing.length) console.warn('Not shoppable anywhere in the tour:', missing);
+}
 const ptsOf = s => s.trim().split(/\s+/).map(p => p.split(',').map(Number));
 function bboxOf(pts) {
   const xs = pts.map(p => p[0]), ys = pts.map(p => p[1]);
@@ -860,7 +931,7 @@ function buildHot(k) {
     const a = document.createElementNS(SVGNS, 'a');
     a.setAttribute('class', 'obj');
     a.setAttribute('href', collectionLink(p.id, s.id));
-    a.setAttribute('aria-label', `${h.label}: open the ${p.name} collection`);
+    a.setAttribute('aria-label', `${h.label}: ${fitsFor(p.id).length > 1 ? 'see the collections made for it' : `open the ${p.name} collection`}`);
     a.dataset.product = p.id; a.dataset.label = h.label;
     a.appendChild(poly); hot.appendChild(a);
     const pts = ptsOf(h.points), b = bboxOf(pts), area = (b.x1 - b.x0) * (b.y1 - b.y0);
@@ -909,34 +980,33 @@ function placePins() {
 let pinT = 0;
 const placePinsSoon = (ms = 120) => { clearTimeout(pinT); pinT = setTimeout(placePins, ms); };
 addEventListener('resize', () => placePinsSoon(200));
-plane.addEventListener('transitionend', e => { if (e.target === plane) placePinsSoon(30); });
 card.addEventListener('transitionend', e => { if (e.target === card) placePinsSoon(30); });
 function setHot(k) {
   if (k === hotFor) return;
-  hotFor = k; hideTip();
+  hotFor = k; hideTip(); closeShop();
   if (k < 0 || !STOPS[k] || !STOPS[k].hotspots) { hot.classList.remove('on'); pins.classList.remove('on'); return; }
   buildHot(k);
   hot.classList.add('on'); pins.classList.add('on');
-  placePinsSoon(reduced ? 0 : 960);   // after the camera's focus move and the card have settled
+  placePinsSoon(reduced ? 0 : 500);   // after the card has settled
 }
 function lightUp(id) {
   hot.querySelectorAll('.obj').forEach(o => o.classList.toggle('lit', o.dataset.product === id));
   pins.querySelectorAll('.pin').forEach(o => o.classList.toggle('lit', o.dataset.product === id));
 }
 function showTip(a, x, y) {
-  const p = product(a.dataset.product);
-  tip.innerHTML = `<i></i>${esc(a.dataset.label)}<small>· ${esc(p.name)}</small>${ARROW}`;
+  const p = product(a.dataset.product), more = fitsFor(p.id).length - 1;
+  tip.innerHTML = `<i></i>${esc(a.dataset.label)}<small>· ${esc(p.name)}${more ? ` +${more} more` : ''}</small>${ARROW}`;
   const hw = tip.offsetWidth / 2 + 8, top = 96;              // never under the header
   tip.style.left = Math.min(innerWidth - hw, Math.max(hw, x)) + 'px';
   tip.style.top = Math.max(top + tip.offsetHeight + 10, y) + 'px';
   tip.classList.add('show');
   lightUp(a.dataset.product);
 }
-function hideTip() { tip.classList.remove('show'); lightUp(null); }
+function hideTip() { tip.classList.remove('show'); if (!shopFor) lightUp(null); }
 function deadAt(e) { const d = isInert(e.clientX, e.clientY); hot.classList.toggle('dead', d); return d; }
 hot.addEventListener('pointermove', e => {
   const dead = deadAt(e);
-  if (e.pointerType !== 'mouse') return;
+  if (e.pointerType !== 'mouse' || shopFor) return;
   const a = e.target.closest('.obj');
   if (a && !dead) showTip(a, e.clientX, e.clientY - 6); else hideTip();
 });
@@ -957,48 +1027,63 @@ hot.addEventListener('focusin', e => {
 });
 hot.addEventListener('focusout', hideTip);
 // remember where the visitor was, so Back returns to this room
+let hashStop = -1;
 function rememberRoom() {
-  const s = STOPS[stop];
-  if (s && stop >= 1 && stop <= 4) history.replaceState(null, '', '#' + s.id);
+  if (hotFor > 0) { history.replaceState(null, '', '#' + STOPS[hotFor].id); hashStop = hotFor; }
 }
-hot.addEventListener('click', e => { if (e.target.closest('.obj')) { rememberRoom(); hideTip(); } });
+hot.addEventListener('click', e => {
+  const a = e.target.closest('.obj'); if (!a) return;
+  if (fitsFor(a.dataset.product).length < 2) { rememberRoom(); hideTip(); return; }
+  e.preventDefault();
+  let x = e.clientX, y = e.clientY;
+  if (e.detail === 0) { const r = a.getBoundingClientRect(); x = r.left + r.width / 2; y = Math.min(innerHeight - 80, Math.max(r.top, 0) + 40); }
+  openShop(a, x, y, e.detail === 0);
+});
 
-/* ---------- forward ---------- */
-async function next() {
-  if (busy) return;
-  if (stop === 0) return flyDown();
-  if (stop === 1) {
-    if (progress < .97) { walkTo(1); return; }
-    return enterHome();
-  }
-  if (stop === 2) return travel(() => withIdea('kitchen', () => playClip(4, 1.3)), 3);
-  if (stop === 3) return travel(() => withIdea('terrace', async () => { await playClip(5, 1.5); await sleep(reduced ? 0 : 400); await playClip(6, 1.35); }), 4);
-  if (stop === 4) return finale();
+/* the list of collections for one spot in the room */
+let shopFor = null, shopAt = 0;
+function openShop(a, x, y, byKeyboard) {
+  const s = STOPS[hotFor], ids = fitsFor(a.dataset.product);
+  shop.innerHTML = `
+    <div class="sh-hd"><div><div class="c-eb">${esc(s.title)}</div><b id="shopT">${esc(a.dataset.label)}</b></div>
+      <button class="p-x" type="button" data-shut aria-label="Close"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 4l8 8M12 4l-8 8"/></svg></button></div>
+    <p class="sh-lead">${esc(T.fitsLead || 'Everything we make for this spot:')}</p>
+    <div class="sh-list">${ids.map((id, i) => { const p = product(id);
+      const th = p.images && p.images.length ? `<img src="${esc(p.images[0])}" alt="" loading="lazy">` : esc(initials(p.name));
+      return `<a class="chip" href="${collectionLink(id, s.id)}"><span class="th">${th}</span><span>${esc(p.name)}<small>${esc(p.short || '')}</small></span>${i === 0 ? '<em>In this room</em>' : ''}</a>`; }).join('')}</div>`;
+  shop.hidden = false; shopFor = a; shopAt = scrollY;
+  tip.classList.remove('show'); lightUp(a.dataset.product);
+  // beside the tap, kept on screen (phones show it as a sheet along the bottom, see CSS)
+  const w = shop.offsetWidth, h = shop.offsetHeight;
+  shop.style.left = Math.min(innerWidth - w - 12, Math.max(12, x - w / 2)) + 'px';
+  shop.style.top = (y + 16 + h < innerHeight - 12 ? y + 16 : Math.max(96, y - 16 - h)) + 'px';
+  if (byKeyboard) shop.querySelector('a').focus({ preventScroll: true });
 }
-async function flyDown() {
-  setBusy(true);
-  show(heroG, false);
-  await sleep(200);
-  await playClip(0, 1.7);
-  await streetFrameAt(0);
-  showLayer(canvas);
-  stop = 1; setFocus(.5, true);
-  show(streetG, true); $('#walkWrap').classList.remove('off');
-  setBusy(false);
-  popupSoon();
+function closeShop(refocus) {
+  if (!shopFor) return;
+  const a = shopFor; shopFor = null; shop.hidden = true; lightUp(null);
+  if (refocus) a.focus({ preventScroll: true });
 }
+shop.addEventListener('click', e => {
+  if (e.target.closest('[data-shut]')) closeShop(true);
+  else if (e.target.closest('.chip')) rememberRoom();
+});
+shop.addEventListener('keydown', e => { if (e.key === 'Escape') { e.stopPropagation(); closeShop(true); } });
+shop.addEventListener('focusout', e => { if (shopFor && !shop.contains(e.relatedTarget) && e.relatedTarget !== shopFor) closeShop(); });
+addEventListener('pointerdown', e => { if (shopFor && !shop.contains(e.target) && !e.target.closest('.obj')) closeShop(); });
 
 /* ---------- popup: once per visit, when the visitor reaches the street ---------- */
 const pop = $('#pop');
-let popOpen = false, popReturn = null;
+let popOpen = false, popReturn = null, popT = 0;
 const popSeen = () => { try { return sessionStorage.getItem('sns.popup') === '1'; } catch (e) { return false; } };
 function popupSoon() {
-  if (popSeen()) return;
-  setTimeout(() => { if (stop === 1 && !busy && !popOpen && !popSeen()) openPopup(); }, reduced ? 300 : 700);
+  if (popT || popSeen()) return;
+  popT = setTimeout(() => { popT = 0; if (SEG[segAt(cur)].street && !popOpen && !popSeen()) openPopup(); }, reduced ? 300 : 900);
 }
 function openPopup() {
   try { sessionStorage.setItem('sns.popup', '1'); } catch (e) {}
   popOpen = true; popReturn = document.activeElement;
+  document.documentElement.classList.add('lock');      // the tour waits behind the dialog
   pop.hidden = false;
   pop.offsetWidth;                                   // start the entrance from the hidden state
   pop.classList.add('in');
@@ -1007,6 +1092,7 @@ function openPopup() {
 function closePopup() {
   if (!popOpen) return;
   popOpen = false; pop.classList.remove('in');
+  document.documentElement.classList.remove('lock');
   setTimeout(() => { if (!popOpen) pop.hidden = true; }, reduced ? 0 : 320);
   if (popReturn && popReturn.focus && popReturn !== document.body) popReturn.focus({ preventScroll: true });
 }
@@ -1018,25 +1104,11 @@ pop.addEventListener('keydown', e => {
   if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
   else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
 });
-async function enterHome() {
-  setBusy(true); hideCard(); show(streetG, false);
-  if (progress < 1) { if (reduced) progress = target = 1; else { walkTo(1); while (progress < 1) await raf(); } }
-  await streetFrameAt(1);
-  stop = 1.5;                       // travelling
-  await withIdea('path', () => playClip(2, 1.35));
-  await withIdea('living', () => playClip(3, 1.3));
-  arrive(2);
-}
-async function travel(fn, to) {
-  setBusy(true); hideCard();
-  await fn();
-  arrive(to);
-}
+
 /* Design notes fill the stretches where the camera is moving and there is
-   nothing to click. With reduced motion the clips are cut, so the note is
-   simply held on screen for a moment instead. */
+   nothing to click. */
 const idea = $('#idea');
-let ideaT = 0;
+let ideaT = 0, ideaKey = null;
 function showIdea(key) {
   const n = T.ideas && T.ideas[key]; if (!n) return;
   clearTimeout(ideaT);
@@ -1044,159 +1116,101 @@ function showIdea(key) {
   if (idea.classList.contains('show')) { idea.classList.remove('show'); ideaT = setTimeout(fill, 300); } else fill();
 }
 function hideIdea() { clearTimeout(ideaT); idea.classList.remove('show'); }
-async function withIdea(key, fn) {
-  showIdea(key);
-  await fn();
-  if (reduced) await sleep(2200);
-}
-function arrive(k) {
-  hideIdea();
-  stop = k; setFocus(FOCUS[k], true);
-  showCard(k);
-  setBusy(false);
-}
-async function finale() {
-  setBusy(true); hideCard();
-  $('#scene').classList.add('end');
-  await sleep(reduced ? 0 : 160);
-  stop = 5; show(finG, true);
-  setBusy(false);
-}
-
-/* ---------- back / jump (instant cut to that space) ---------- */
-async function jump(k) {
-  if (busy || k === stop) return;
-  setBusy(true); auto = null;
-  hideCard(); hideIdea(); show(heroG, false); show(streetG, false); show(finG, false);
-  $('#scene').classList.remove('end');
-  if (k === 0) { showLayer(still); progress = target = 0; }
-  else if (k === 1) { await streetFrameAt(stop > 1 || restoreAtHouse ? 1 : 0); restoreAtHouse = false; showLayer(canvas); }
-  else if (k === 2) await seekEnd(3);
-  else if (k === 3) await seekEnd(4);
-  else if (k >= 4) await seekEnd(6);
-  stop = k;
-  if (k === 0) { show(heroG, true); setFocus(FOCUS[0], true); }
-  else if (k === 1) { show(streetG, true); setFocus(.5 + .1 * progress, true); needDraw = true; popupSoon(); }
-  else if (k === 5) { $('#scene').classList.add('end'); show(finG, true); setFocus(.5, true); }
-  else { setFocus(FOCUS[k], true); showCard(k); }
-  setBusy(false);
-}
-function prev() {
-  if (busy) return;
-  if (stop === 5) return jump(4);
-  if (stop >= 2) return jump(stop - 1);
-  if (stop === 1) return jump(0);
-}
 
 /* ---------- buttons ---------- */
-$('#enterBtn').addEventListener('click', next);
-$('#walkBtn').addEventListener('click', () => { if (stop === 1 && !busy) { if (reduced) { progress = target = 1; needDraw = true; } else walkTo(1); } });
-$('#again').addEventListener('click', () => jump(0));
-steps.addEventListener('click', e => {
-  const b = e.target.closest('button'); if (!b || busy) return;
-  const k = +b.dataset.i;
-  if (k === stop + 1 && stop !== 1) next(); else jump(k);
+$('#enterBtn').addEventListener('click', () => scrollTo({ top: segStart[2], behavior: reduced ? 'auto' : 'smooth' }));
+$('#walkBtn').addEventListener('click', () => goTo(1));
+$('#again').addEventListener('click', () => goTo(0));
+steps.addEventListener('click', e => { const b = e.target.closest('button'); if (b) goTo(+b.dataset.i); });
+addEventListener('keydown', e => {
+  if (e.key !== 'Escape') return;
+  setMenu(false);
+  if (shopFor) closeShop(true);
 });
 
 /* =====================================================================
-   Street spring + scroll input
+   Every frame: follow the page's scroll position
+   The film eases toward the scroll position (a few hundred ms) so wheel
+   steps look smooth; it never moves unless the visitor scrolls.
    ===================================================================== */
-const easeIO = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
-function walkTo(to) { auto = { from: progress, to, t0: performance.now(), dur: Math.max(60, 2800 * Math.abs(to - progress)) }; }
-function nudge(d) { auto = null; target = Math.min(1, Math.max(0, target + d)); }
-
-const introEl = $('#intro');
+const introEl = $('#intro'), walkWrap = $('#walkWrap'), scene = $('#scene');
+const stepOf = SEG.map((s, i) => { for (let j = i; j >= 0; j--) if (SEG[j].stop != null) return SEG[j].stop; return 0; });
+// the stop segments either side of each segment (for the portrait pan across the whole stretch between two rooms)
+const prevSeg = SEG.map((s, i) => { for (let j = i; j >= 0; j--) if (SEG[j].stop != null) return j; return 0; });
+const nextSeg = SEG.map((s, i) => { for (let j = i; j <= END_SEG; j++) if (SEG[j].stop != null) return j; return prevSeg[i]; });
+let cur = 0, lastT = 0, missingSince = 0;
 function tick(now) {
-  if (stop === 1) {
-    if (auto) { const k = Math.min(1, (now - auto.t0) / auto.dur); target = k >= 1 ? auto.to : auto.from + (auto.to - auto.from) * easeIO(k); if (k >= 1) auto = null; }
-    let moved = false;
-    if (progress !== target) { const gap = target - progress; if (Math.abs(gap) < .0004) progress = target; else progress += gap * .085; moved = true; }
-    if (moved || needDraw) {
-      needDraw = false;
-      if (!drawStreet()) needDraw = true;
-      if (moved && isPortrait()) setFocus(.5 + .1 * progress, false);
-    }
-    // the approach card appears as you reach the house
-    if (!busy) {
-      const atHouse = progress > .95;
-      $('#walkWrap').classList.toggle('off', atHouse);
-      introEl.classList.toggle('show', !popOpen && progress < .9);
-      if (atHouse && cardFor !== 1) { showCard(1); acc = 0; lockUntil = performance.now() + 900; }   // pause so a fast scroll still sees it
-      else if (!atHouse && cardFor === 1) hideCard();
-      setHot(progress > .998 && cardFor === 1 ? 1 : (hotFor === 1 ? -1 : hotFor));
-    }
+  const dt = Math.min(64, now - (lastT || now)); lastT = now;
+  const y = Math.min(scrollY, total);
+  if (reduced || Math.abs(y - cur) > 3 * U) cur = y;    // a jump (menu, Back): no slow scrub across the house
+  else { cur += (y - cur) * (1 - Math.pow(.8, dt / 16.7)); if (Math.abs(y - cur) < .5) cur = y; }
+
+  const i = segAt(cur), s = SEG[i], u = Math.min(1, (cur - segStart[i]) / (segLen(i) || 1));
+  const ok = paint(view(i, u));
+  if (!ok) needDraw = true;
+  showLayer(i === 0 || !painted ? still : canvas);
+  if (ok) missingSince = 0; else if (!missingSince) missingSince = now;
+  const waiting = !ok && i > 0 && now - missingSince > 250;
+  if (waiting !== loadEl.classList.contains('show')) {
+    loadEl.innerHTML = waiting ? `<i></i>${esc(T.loading || 'Loading the next room…')}` : '';
+    show(loadEl, waiting);
   }
+
+  // what is on screen at this point of the tour
+  const roomK = s.stop > 0 && ok ? s.stop : -1;           // a room is still on screen: it can be shopped
+  show(heroG, i === 0 && u < .8);
+  show(streetG, !!s.street);
+  if (s.street) popupSoon();
+  introEl.classList.toggle('show', !!s.street && !popOpen && u < .9);
+  walkWrap.classList.toggle('off', !(s.street && u < .92));
+  if (roomK > 0 && STOPS[roomK].title) showCard(roomK); else if (cardFor !== -1) hideCard();
+  setHot(roomK);
+  const k = s.idea && u > .04 && u < .92 ? s.idea : null;
+  if (k !== ideaKey) { ideaKey = k; k ? showIdea(k) : hideIdea(); }
+  scene.classList.toggle('end', i === END_SEG && u > .3);
+  // portrait screens: the camera pans between rooms' focus points as you scroll (never on its own)
+  const a = prevSeg[i], b = nextSeg[i], p0 = segStart[a] + segLen(a), p1 = segStart[b];
+  const t = p1 > p0 ? Math.min(1, Math.max(0, (cur - p0) / (p1 - p0))) : 0;
+  const f = s.stop != null ? FOCUS[s.stop] : FOCUS[SEG[a].stop] + (FOCUS[SEG[b].stop] - FOCUS[SEG[a].stop]) * (t < .5 ? 2 * t * t : 1 - 2 * (1 - t) * (1 - t));
+  if (Math.abs(f - focus) > .0005) setFocus(f);
+
+  const atEnd = scrollY > total + innerHeight * .35;
+  setSteps(atEnd ? STOPS.length - 1 : stepOf[i]);
+  if (hashStop >= 0 && step !== hashStop) { hashStop = -1; history.replaceState(null, '', location.href.split('#')[0]); }
+  if (shopFor && Math.abs(scrollY - shopAt) > 40) closeShop();
+  const m = maxScroll();
+  prog.style.transform = `scaleX(${m > 0 ? Math.min(1, scrollY / m) : 0})`;
   requestAnimationFrame(tick);
 }
-requestAnimationFrame(tick);
 
-let acc = 0, accT = 0, lockUntil = 0;
-function gesture(px) {
-  const now = performance.now();
-  if (now - accT > 350) acc = 0;
-  accT = now;
-  if (now < lockUntil || busy) { acc = 0; return; }
-  acc += px;
-  if (Math.abs(acc) < 120) return;
-  const dir = Math.sign(acc); acc = 0; lockUntil = now + 1100;
-  dir > 0 ? next() : prev();
-}
-function scrollInput(px, scale) {
-  if (document.body.classList.contains('menu-open') || popOpen) return;
-  if (stop === 1 && !busy) {
-    const pastEnd = px > 0 && target >= 1 && progress > .97, beforeStart = px < 0 && target <= 0 && progress < .03;
-    if (!pastEnd && !beforeStart) { acc = 0; nudge(px / scale); return; }
-  }
-  gesture(px);
-}
-// the footer scrolls on its own when it is taller than the screen; only at its top edge does scrolling up go back
-function ownScroll(target, dy) {
-  const f = target && target.closest && target.closest('.foot');
-  if (!f || f.scrollHeight <= f.clientHeight + 1) return false;
-  return dy > 0 ? f.scrollTop + f.clientHeight < f.scrollHeight - 1 : f.scrollTop > 0;
-}
-addEventListener('wheel', e => {
-  if (ownScroll(e.target, e.deltaY)) return;
-  e.preventDefault();
-  const k = e.deltaMode === 1 ? 32 : e.deltaMode === 2 ? innerHeight : 1;
-  scrollInput(e.deltaY * k, 2600);
-}, { passive: false });
-let touchY = null;
-addEventListener('touchstart', e => { touchY = e.touches[0].clientY; }, { passive: true });
-addEventListener('touchmove', e => { if (touchY == null) return; const y = e.touches[0].clientY; if (ownScroll(e.target, touchY - y)) { touchY = y; return; } scrollInput((touchY - y) * 1.5, 1350); touchY = y; }, { passive: true });
-addEventListener('touchend', () => { touchY = null; });
-addEventListener('keydown', e => {
-  const k = e.key, down = k === 'ArrowDown' || k === 'PageDown' || k === ' ', up = k === 'ArrowUp' || k === 'PageUp';
-  if (k === 'Escape') setMenu(false);
-  if (!down && !up || popOpen) return;
-  if (k === ' ' && /^(BUTTON|A)$/i.test(e.target.tagName)) return;
-  e.preventDefault();
-  if (stop === 1 && !busy && !(down && target >= 1 && progress > .97) && !(up && target <= 0 && progress < .03)) nudge(down ? .08 : -.08);
-  else if (!e.repeat) down ? next() : prev();
+addEventListener('resize', () => {
+  layout();
+  // phones resize a little as the address bar slides; only a real change re-measures the tour
+  if (innerWidth !== layoutW || Math.abs(innerHeight - layoutH) > layoutH * .2) layoutTrack();
 });
 
 /* =====================================================================
    Boot
    ===================================================================== */
-setSteps();
 let isReady = false;
 const ready = () => { if (!isReady) { isReady = true; document.body.classList.add('ready'); } };
 (still.decode ? still.decode() : once(still, 'load')).then(ready, ready);
 setTimeout(ready, 1400);
 
+if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+layoutTrack();
 // coming back from a collection (index.html#living etc.): return straight to that room
-const NEEDS = { 1: [1], 2: [3], 3: [4], 4: [6] };          // which clip holds each room's final frame
+const NEEDS = { 1: [1], 2: [3], 3: [4], 4: [6] };          // which clip holds each room's frame
 const back = STOPS.findIndex(s => '#' + s.id === location.hash);
-if (back >= 1 && back <= 4) {
-  restoreAtHouse = back === 1;
-  loadAll(NEEDS[back]);
-  jump(back);
-  room.textContent = 'Returning to ' + STOPS[back].title.toLowerCase() + '…'; room.style.opacity = 1;
-} else loadAll();
-addEventListener('pageshow', e => { if (e.persisted) hideTip(); });
+loadAll(NEEDS[back] || []);
+if (back >= 1 && back < STOPS.length - 1) { hashStop = back; goTo(back, true); room.textContent = 'Returning to ' + STOPS[back].title.toLowerCase() + '…'; room.style.opacity = 1; }
+else scrollTo(0, 0);
+cur = Math.min(scrollY, total);
+requestAnimationFrame(tick);
+addEventListener('pageshow', e => { if (e.persisted) { hideTip(); closeShop(); } });
 addEventListener('hashchange', () => {
   const k = STOPS.findIndex(s => '#' + s.id === location.hash);
-  if (k >= 1 && k <= 4 && k !== stop) { restoreAtHouse = k === 1; jump(k); }   // clips are already loading
+  if (k >= 1 && k < STOPS.length - 1) { hashStop = k; goTo(k, true); }
 });
 })();
 </script>
